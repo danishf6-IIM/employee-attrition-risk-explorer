@@ -1,124 +1,365 @@
-"""Create the technical project presentation as a PowerPoint deck."""
+"""Build the seminar presentation for the employee attrition study."""
 
 import json
 from pathlib import Path
 
 from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.util import Inches, Pt
 
 
 ROOT = Path(__file__).parent
-OUTPUT = ROOT / "Employee_Attrition_Prediction.pptx"
-METRICS_PATH = ROOT / "artifacts" / "metrics.json"
+OUTPUT = ROOT / "Employee_Attrition_Seminar_Deck.pptx"
 COMPARISON_PATH = ROOT / "artifacts" / "classifier_comparison.json"
 HYBRID_PATH = ROOT / "artifacts" / "hybrid_model_study.json"
-REDUCTION_PATH = ROOT / "artifacts" / "reduced_attribute_comparison.json"
+GPT_COST_PATH = ROOT / "artifacts" / "gpt_zero_shot_cost_estimate.json"
+SONNET_COST_PATH = ROOT / "artifacts" / "sonnet_zero_shot_cost_estimate.json"
+
+COLAB_URL = "https://colab.research.google.com/drive/1qZyk5CjfNnirMz5kqhQuYCVhRxcq6_wV"
+GITHUB_URL = "https://github.com/danishf6-IIM/employee-attrition-risk-explorer"
+APP_URL = "https://script.google.com/macros/s/AKfycbw3rtm8WetMlV9-X5QLVX4O7KtBO7X0bOJrchliaRGEV96xiKCbfvk7aryjvtFl7raY/exec"
+DATASET_URL = "https://github.com/IBM/employee-attrition-aif360"
+
+NAVY = RGBColor(13, 22, 39)
+NAVY_2 = RGBColor(22, 37, 62)
+INK = RGBColor(25, 39, 64)
+WHITE = RGBColor(250, 252, 255)
+MUTED = RGBColor(164, 179, 202)
+LINE = RGBColor(59, 80, 114)
+PURPLE = RGBColor(139, 92, 246)
+TEAL = RGBColor(45, 212, 191)
+AMBER = RGBColor(251, 191, 36)
+CORAL = RGBColor(251, 113, 133)
+PALE = RGBColor(235, 240, 249)
+SLIDE_W = 13.333
+SLIDE_H = 7.5
 
 
-def add_slide(presentation, title, bullets):
-    slide = presentation.slides.add_slide(presentation.slide_layouts[5])
-    title_box = slide.shapes.add_textbox(Inches(0.7), Inches(0.45), Inches(12), Inches(0.6))
-    title_frame = title_box.text_frame
-    title_frame.text = title
-    title_frame.paragraphs[0].font.size = Pt(30)
-    title_frame.paragraphs[0].font.bold = True
+def color(hex_value):
+    return RGBColor.from_string(hex_value)
 
-    body_box = slide.shapes.add_textbox(Inches(0.9), Inches(1.4), Inches(11.5), Inches(5.5))
-    body = body_box.text_frame
-    body.clear()
-    for index, bullet in enumerate(bullets):
-        paragraph = body.paragraphs[0] if index == 0 else body.add_paragraph()
-        paragraph.text = bullet
+
+def add_rect(slide, x, y, w, h, fill, radius=False, line=None):
+    shape = slide.shapes.add_shape(
+        MSO_SHAPE.ROUNDED_RECTANGLE if radius else MSO_SHAPE.RECTANGLE,
+        Inches(x), Inches(y), Inches(w), Inches(h),
+    )
+    shape.fill.solid()
+    shape.fill.fore_color.rgb = fill
+    shape.line.color.rgb = line or fill
+    return shape
+
+
+def add_text(slide, text, x, y, w, h, size=18, color_value=WHITE, bold=False,
+             align=PP_ALIGN.LEFT, font="Aptos", valign=MSO_ANCHOR.TOP):
+    box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    frame = box.text_frame
+    frame.clear()
+    frame.word_wrap = True
+    frame.margin_left = 0
+    frame.margin_right = 0
+    frame.margin_top = 0
+    frame.margin_bottom = 0
+    frame.vertical_anchor = valign
+    paragraph = frame.paragraphs[0]
+    paragraph.text = text
+    paragraph.alignment = align
+    paragraph.font.name = font
+    paragraph.font.size = Pt(size)
+    paragraph.font.bold = bold
+    paragraph.font.color.rgb = color_value
+    return box
+
+
+def add_bullets(slide, items, x, y, w, h, size=17, accent=TEAL):
+    box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    frame = box.text_frame
+    frame.clear()
+    frame.word_wrap = True
+    frame.margin_left = 0
+    frame.margin_right = 0
+    for index, item in enumerate(items):
+        paragraph = frame.paragraphs[0] if index == 0 else frame.add_paragraph()
+        paragraph.text = item
+        paragraph.font.name = "Aptos"
+        paragraph.font.size = Pt(size)
+        paragraph.font.color.rgb = WHITE
+        paragraph.space_after = Pt(12)
         paragraph.level = 0
-        paragraph.font.size = Pt(20)
-        paragraph.space_after = Pt(14)
+        paragraph.text = "• " + item
+    return box
+
+
+def base_slide(prs, section, number):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    background = slide.background.fill
+    background.solid()
+    background.fore_color.rgb = NAVY
+    add_rect(slide, 0, 0, 0.18, SLIDE_H, PURPLE)
+    add_text(slide, section.upper(), 0.62, 0.35, 4.5, 0.25, 9, TEAL, True)
+    add_text(slide, f"{number:02d}", 12.25, 0.32, 0.45, 0.24, 9, MUTED, True, PP_ALIGN.RIGHT)
+    add_rect(slide, 0.62, 7.12, 12.1, 0.01, LINE)
+    add_text(slide, "Employee Attrition Prediction | Seminar", 0.62, 7.2, 4.5, 0.18, 8, MUTED)
+    return slide
+
+
+def slide_title(slide, title, subtitle=None):
+    add_text(slide, title, 0.62, 0.68, 11.7, 0.62, 29, WHITE, True)
+    if subtitle:
+        add_text(slide, subtitle, 0.64, 1.34, 11.4, 0.42, 12, MUTED)
+
+
+def metric_card(slide, x, y, w, label, value, note="", accent=TEAL):
+    add_rect(slide, x, y, w, 1.35, NAVY_2, True, LINE)
+    add_rect(slide, x, y, 0.06, 1.35, accent, True)
+    add_text(slide, label.upper(), x + 0.23, y + 0.18, w - 0.36, 0.2, 9, MUTED, True)
+    add_text(slide, value, x + 0.23, y + 0.42, w - 0.3, 0.4, 23, WHITE, True)
+    if note:
+        add_text(slide, note, x + 0.23, y + 0.98, w - 0.32, 0.18, 8, MUTED)
+
+
+def table(slide, columns, rows, x, y, widths, row_height=0.45, highlight_row=None):
+    cursor = x
+    for label, width in zip(columns, widths):
+        add_rect(slide, cursor, y, width, row_height, PURPLE, False, PURPLE)
+        add_text(slide, label, cursor + 0.08, y + 0.11, width - 0.16, 0.18, 9, WHITE, True)
+        cursor += width
+    for row_index, row in enumerate(rows):
+        cursor = x
+        fill = NAVY_2 if row_index % 2 == 0 else color("172A46")
+        if row_index == highlight_row:
+            fill = color("213B59")
+        for value, width in zip(row, widths):
+            add_rect(slide, cursor, y + row_height * (row_index + 1), width, row_height, fill, False, LINE)
+            add_text(slide, str(value), cursor + 0.08, y + row_height * (row_index + 1) + 0.11,
+                     width - 0.16, 0.18, 9, WHITE, row_index == highlight_row)
+            cursor += width
+
+
+def bar(slide, label, value, maximum, x, y, width, accent, note):
+    add_text(slide, label, x, y, 1.8, 0.2, 11, WHITE, True)
+    add_rect(slide, x + 1.85, y + 0.04, width, 0.14, color("2A3D5B"), True)
+    add_rect(slide, x + 1.85, y + 0.04, width * value / maximum, 0.14, accent, True)
+    add_text(slide, note, x + 1.85 + width + 0.15, y - 0.02, 1.25, 0.24, 10, WHITE, True)
+
+
+def model_slide(prs, number, name, idea, strengths, watch_out, metrics, accent):
+    slide = base_slide(prs, "Experiments", number)
+    slide_title(slide, name, idea)
+    metric_card(slide, 0.75, 1.95, 2.6, "Accuracy", f"{metrics['accuracy']:.1%}", accent=accent)
+    metric_card(slide, 3.62, 1.95, 2.6, "PR-AUC", f"{metrics['ap']:.4f}", "Minority-class ranking", accent=accent)
+    metric_card(slide, 6.49, 1.95, 2.6, "ROC-AUC", f"{metrics['roc']:.4f}", "Overall ranking", accent=accent)
+    metric_card(slide, 9.36, 1.95, 2.6, "Recall", f"{metrics['recall']:.1%}", "Attrition cases found", accent=accent)
+    add_rect(slide, 0.75, 3.65, 5.55, 2.45, NAVY_2, True, LINE)
+    add_text(slide, "Where it helps", 1.02, 3.92, 4.7, 0.3, 16, accent, True)
+    add_bullets(slide, strengths, 1.02, 4.42, 4.75, 1.3, 14, accent)
+    add_rect(slide, 6.62, 3.65, 5.35, 2.45, NAVY_2, True, LINE)
+    add_text(slide, "Key trade-off", 6.9, 3.92, 4.5, 0.3, 16, AMBER, True)
+    add_text(slide, watch_out, 6.9, 4.47, 4.35, 1.15, 15, WHITE)
+    return slide
 
 
 def main():
-    metrics = json.loads(METRICS_PATH.read_text())
     comparison = json.loads(COMPARISON_PATH.read_text())
     hybrid = json.loads(HYBRID_PATH.read_text())
-    reduction = json.loads(REDUCTION_PATH.read_text())
-    results = {item["model"]: item for item in comparison["results"]}
-    hybrid_results = hybrid["held_out_test_results"]
-    reduced_results = {item["model_variant"]: item for item in reduction["results"]}
-    presentation = Presentation()
-    presentation.slide_width = Inches(13.333)
-    presentation.slide_height = Inches(7.5)
-    add_slide(presentation, "Employee Attrition Prediction for an IT Company", [
-        "AI and Data Science course project",
-        "Workforce-planning and voluntary retention decision-support prototype",
-        "Prepared by: <your name>",
-    ])
-    add_slide(presentation, "Business Problem", [
-        "Voluntary attrition can delay roadmaps, increase on-call and support burden, disrupt customer continuity, and create knowledge-transfer gaps.",
-        "The problem: leadership often sees attrition only after resignation and lacks an early aggregate view of retention pressure.",
-        "Goal: identify aggregate patterns that can support voluntary retention and capacity-planning conversations.",
-    ])
-    add_slide(presentation, "Dataset", [
-        "IBM sample HR Attrition dataset: 1,470 employee records.",
-        "Target: Attrition (Yes / No).",
-        "Features: overtime, income, satisfaction, tenure, travel, role, distance, and promotion history.",
-        "Data dictionary documents every attribute, its business meaning, and its appropriate model treatment.",
-        "Important limitation: sample data is synthetic and not production-ready.",
-    ])
-    add_slide(presentation, "Machine Learning Framing", [
-        "Supervised binary classification problem.",
-        "Positive class: employee attrition = Yes.",
-        f"Train/test split: {metrics['train_test_split']} with {metrics['train_rows']} training and {metrics['test_rows']} test records.",
-        "Metrics: accuracy, balanced accuracy, ROC-AUC, average precision, precision, recall, F1, and confusion matrix.",
-    ])
-    add_slide(presentation, "Data Preparation", [
-        "Remove target, employee identifier, and constant columns.",
-        "Median imputation for numeric data; most-frequent imputation for categorical data.",
-        "One-hot encode categorical features in a scikit-learn pipeline.",
-        "Keep preprocessing and model together to avoid train-serving mismatch.",
-    ])
-    add_slide(presentation, "Four-Classifier Study", [
-        "The same stratified split, preprocessing, and minority-class evaluation are used for every classifier.",
-        f"Logistic Regression: Average Precision {results['Logistic Regression']['test_average_precision']:.4f}; ROC-AUC {results['Logistic Regression']['test_roc_auc']:.4f}.",
-        f"RBF SVM: F1 {results['SVM (RBF)']['test_f1']:.4f}; balanced accuracy {results['SVM (RBF)']['test_balanced_accuracy']:.4f}.",
-        f"Random Forest: Average Precision {results['Random Forest']['test_average_precision']:.4f}; ROC-AUC {results['Random Forest']['test_roc_auc']:.4f}.",
-        "Model selection considers probability ranking, recall, F1, explainability, and practical use; accuracy is not used alone.",
-    ])
-    add_slide(presentation, "Classifier And LLM Comparison", [
-        "Logistic Regression, Decision Tree, Random Forest, and RBF SVM are compared using the same leakage-safe evaluation design.",
-        "Logistic Regression is the recommended single classifier because it leads the held-out probability-ranking metrics.",
-        "The browser dashboard lets users select a classifier and updates both the aggregate synthetic-workforce results and profile prediction.",
-        "Logistic Regression remains the strongest single-model choice when probability ranking, recall, explainability, and low operating cost are considered together.",
-        "GPT-5.6 Terra and Claude Sonnet 4.6 are compared only for controlled coursework cost and output-quality evaluation.",
-    ])
-    add_slide(presentation, "Hybrid Model Study", [
-        "A hybrid combines complementary probability signals and selects its weights from training-only out-of-fold predictions.",
-        f"Held-out hybrid: accuracy {hybrid_results['hybrid']['accuracy']:.1%}; ROC-AUC {hybrid_results['hybrid']['roc_auc']:.4f}; Average Precision {hybrid_results['hybrid']['average_precision']:.4f}.",
-        f"The hybrid has the strongest probability-ranking metrics in the study; SVM alone has the highest raw accuracy ({hybrid_results['calibrated_svm']['accuracy']:.1%}) but lower recall ({hybrid_results['calibrated_svm']['recall']:.1%}).",
-        "This trade-off is reported explicitly rather than claiming a single model wins every measure.",
-    ])
-    add_slide(presentation, "Attribute Analysis And Simplification", [
-        "Permutation importance measures how much prediction quality falls when a raw attribute is shuffled.",
-        "High-impact patterns include overtime, job role, total working years, time since promotion, job satisfaction, and monthly income.",
-        "Lower-impact attributes are tested for removal through a training-only selection process before final testing.",
-        f"Removing six lower-impact attributes improved Average Precision from {reduced_results['All attributes']['average_precision']:.4f} to {reduced_results['Drop weakest 6']['average_precision']:.4f} and recall from {reduced_results['All attributes']['recall']:.1%} to {reduced_results['Drop weakest 6']['recall']:.1%}.",
-    ])
-    add_slide(presentation, "Working Application", [
-        "Streamlit app accepts a synthetic workforce profile and returns a probability with Low, Medium, High, or Critical risk bands.",
-        "Shows held-out model metrics, aggregate workforce risk patterns, and higher- and lower-impact attributes.",
-        "Displays the full-versus-reduced-attribute comparison so simplification is transparent.",
-        "Includes an explicit academic-use and responsible-use restriction.",
-        "Run locally: streamlit run app.py",
-    ])
-    add_slide(presentation, "Responsible AI And Next Steps", [
-        "Do not use predictions for hiring, firing, promotion, pay, discipline, or any automated employment decision.",
-        "Treat predictions as aggregate planning indicators, not evidence of intent, performance, or cause of attrition.",
-        "Any real implementation requires approved data, privacy and legal review, fairness testing, human oversight, and monitoring.",
-        "Next: validate the approach on approved, representative data and assess whether voluntary interventions improve outcomes.",
-    ])
-    add_slide(presentation, "Cost-Benefit And Deployment Decision", [
-        "Classical ML: very low compute cost, fast training, reproducible evaluation, and clearer explanations. Best fit for this coursework dataset.",
-        "LLM: per-call API or local-compute cost, privacy review, and hallucination risk. Use only for aggregate explanations, never scoring or employment decisions.",
-        "Recommendation: retain Logistic Regression or the validated hybrid for scoring; use an LLM only as an optional, constrained explanation assistant.",
-    ])
-    presentation.save(OUTPUT)
+    gpt_cost = json.loads(GPT_COST_PATH.read_text())
+    sonnet_cost = json.loads(SONNET_COST_PATH.read_text())
+    standalone = {item["model"]: item for item in comparison["results"]}
+    hybrid_metrics = hybrid["held_out_test_results"]["hybrid"]
+
+    prs = Presentation()
+    prs.slide_width = Inches(SLIDE_W)
+    prs.slide_height = Inches(SLIDE_H)
+
+    # 01 Title
+    slide = base_slide(prs, "Seminar", 1)
+    add_rect(slide, 0.65, 1.05, 11.9, 5.35, NAVY_2, True, NAVY_2)
+    add_text(slide, "From Attrition Data\nto Better Retention Conversations", 1.08, 1.65, 8.3, 1.35, 34, WHITE, True)
+    add_text(slide, "An explainable machine-learning study for workforce planning", 1.1, 3.25, 7.6, 0.35, 16, MUTED)
+    add_rect(slide, 1.1, 4.05, 1.45, 0.34, TEAL, True)
+    add_text(slide, "SEMINAR DECK", 1.28, 4.14, 1.1, 0.15, 8, NAVY, True, PP_ALIGN.CENTER)
+    add_text(slide, "IBM synthetic HR data | 5 classifiers | browser-local application", 1.1, 4.72, 7.8, 0.25, 12, WHITE)
+    add_text(slide, "Danish Farid", 1.1, 5.58, 3.5, 0.28, 14, TEAL, True)
+    add_text(slide, "AI & Data Science Seminar", 1.1, 5.9, 4.5, 0.22, 11, MUTED)
+    for index, (label, accent) in enumerate((("DATA", TEAL), ("MODELS", PURPLE), ("DECISION", AMBER))):
+        x = 9.35 + index * 0.98
+        add_rect(slide, x, 2.15, 0.73, 0.73, accent, True)
+        add_text(slide, label, x - 0.1, 3.02, 0.95, 0.2, 7, MUTED, True, PP_ALIGN.CENTER)
+
+    # 02 Problem definition
+    slide = base_slide(prs, "Problem Definition", 2)
+    slide_title(slide, "Attrition is seen too late", "The decision gap is not prediction alone; it is earlier, aggregate visibility.")
+    add_rect(slide, 0.75, 2.0, 3.55, 3.8, NAVY_2, True, LINE)
+    add_text(slide, "Today", 1.02, 2.32, 2.4, 0.3, 18, CORAL, True)
+    add_text(slide, "Resignation\nsubmitted", 1.02, 2.93, 2.3, 0.8, 28, WHITE, True)
+    add_text(slide, "Limited time to understand patterns, transfer knowledge, or plan capacity.", 1.02, 4.27, 2.7, 0.9, 14, MUTED)
+    add_rect(slide, 4.68, 2.0, 3.55, 3.8, NAVY_2, True, LINE)
+    add_text(slide, "Question", 4.95, 2.32, 2.4, 0.3, 18, AMBER, True)
+    add_text(slide, "Where is\nretention pressure?", 4.95, 2.93, 2.7, 0.8, 25, WHITE, True)
+    add_text(slide, "Find workforce-level themes worth investigating before a resignation occurs.", 4.95, 4.27, 2.75, 0.9, 14, MUTED)
+    add_rect(slide, 8.61, 2.0, 3.55, 3.8, NAVY_2, True, LINE)
+    add_text(slide, "Scope", 8.88, 2.32, 2.4, 0.3, 18, TEAL, True)
+    add_text(slide, "Decision support,\nnot decision making", 8.88, 2.93, 2.85, 0.8, 23, WHITE, True)
+    add_text(slide, "Aggregate planning and voluntary support. Never automated employment actions.", 8.88, 4.27, 2.8, 0.9, 14, MUTED)
+
+    # 03 Motivation
+    slide = base_slide(prs, "Motivation", 3)
+    slide_title(slide, "Why this matters in an IT company")
+    table(slide, ["Business effect", "Why attrition matters", "What this study provides"], [
+        ["Delivery", "Knowledge gaps can delay roadmaps and handovers.", "Early aggregate capacity signal"],
+        ["Customer support", "Specialist exits can disrupt continuity.", "Patterns by role, travel and overtime"],
+        ["People planning", "Reactive action limits voluntary support options.", "Evidence for human-led conversations"],
+    ], 0.75, 1.95, [2.1, 5.2, 4.0], 0.78)
+    metric_card(slide, 0.75, 5.15, 3.45, "Objective", "Prioritize", "Retention pressure for review", TEAL)
+    metric_card(slide, 4.54, 5.15, 3.45, "Guardrail", "Do not infer", "Intent, performance or cause", CORAL)
+    metric_card(slide, 8.33, 5.15, 3.45, "Decision", "Human-led", "Voluntary support and planning", PURPLE)
+
+    # 04 Approach
+    slide = base_slide(prs, "Approach", 4)
+    slide_title(slide, "One reproducible pipeline from data to decision support")
+    steps = [
+        ("1", "Prepare", "Clean data, remove identifiers and protected inputs", TEAL),
+        ("2", "Compare", "Train four standalone classifiers on the same split", PURPLE),
+        ("3", "Validate", "Rank with PR-AUC, ROC-AUC, recall and F1", AMBER),
+        ("4", "Combine", "Test a calibrated Logistic Regression + SVM hybrid", CORAL),
+        ("5", "Apply", "Browser-local explorer for synthetic profiles", TEAL),
+    ]
+    for index, (step, label, note, accent) in enumerate(steps):
+        x = 0.75 + index * 2.38
+        add_rect(slide, x, 2.05, 1.72, 3.55, NAVY_2, True, LINE)
+        add_rect(slide, x + 0.2, 2.32, 0.48, 0.48, accent, True)
+        add_text(slide, step, x + 0.2, 2.45, 0.48, 0.15, 10, NAVY, True, PP_ALIGN.CENTER)
+        add_text(slide, label, x + 0.2, 3.1, 1.25, 0.28, 16, WHITE, True)
+        add_text(slide, note, x + 0.2, 3.72, 1.28, 1.1, 11, MUTED)
+        if index < 4:
+            add_text(slide, ">", x + 1.85, 3.55, 0.3, 0.3, 20, MUTED, True, PP_ALIGN.CENTER)
+    add_text(slide, "70% training | 30% held-out testing | 5-fold validation inside the training set", 0.77, 6.15, 11.3, 0.3, 14, TEAL, True, PP_ALIGN.CENTER)
+
+    # 05 Dataset
+    slide = base_slide(prs, "Dataset", 5)
+    slide_title(slide, "IBM HR Attrition dataset: a controlled academic dataset")
+    metric_card(slide, 0.75, 1.9, 2.6, "Records", "1,470", "Synthetic employee rows", TEAL)
+    metric_card(slide, 3.63, 1.9, 2.6, "Target", "Attrition", "Yes / No classification", PURPLE)
+    metric_card(slide, 6.51, 1.9, 2.6, "Split", "70 / 30", "1,029 train | 441 test", AMBER)
+    metric_card(slide, 9.39, 1.9, 2.6, "Inputs", "28", "Work-related attributes", CORAL)
+    add_rect(slide, 0.75, 3.65, 5.55, 2.3, NAVY_2, True, LINE)
+    add_text(slide, "Included input examples", 1.02, 3.95, 4.8, 0.3, 16, TEAL, True)
+    add_bullets(slide, ["Overtime, job satisfaction and work-life balance", "Income, role, level, travel and distance", "Tenure, promotion and company-history signals"], 1.02, 4.48, 4.75, 1.0, 14)
+    add_rect(slide, 6.62, 3.65, 5.35, 2.3, NAVY_2, True, LINE)
+    add_text(slide, "Excluded from prediction", 6.9, 3.95, 4.3, 0.3, 16, CORAL, True)
+    add_bullets(slide, ["Employee ID and constant columns", "Gender and Age: reserved for fairness auditing", "Attrition label: prediction target, never an input"], 6.9, 4.48, 4.35, 1.0, 14)
+
+    # 06-10 Experiments
+    lr = standalone["Logistic Regression"]
+    model_slide(prs, 6, "Experiment 1 | Logistic Regression", "Interpretable probability baseline", ["Highest recall among the evaluated models", "Clear baseline for explaining direction of associations", "Strong standalone PR-AUC and ROC-AUC"], "It flags more possible attrition cases, so precision is lower at the 50% threshold.", {"accuracy": lr["test_accuracy"], "ap": lr["test_average_precision"], "roc": lr["test_roc_auc"], "recall": lr["test_recall"]}, TEAL)
+    tree = standalone["Decision Tree"]
+    model_slide(prs, 7, "Experiment 2 | Decision Tree", "Simple if/then split logic", ["Easy to explain as a decision path", "Useful benchmark for non-linear thresholds", "Fastest model to inspect"], "Lowest probability-ranking performance; a single tree can be unstable and oversimplify interactions.", {"accuracy": tree["test_accuracy"], "ap": tree["test_average_precision"], "roc": tree["test_roc_auc"], "recall": tree["test_recall"]}, AMBER)
+    forest = standalone["Random Forest"]
+    model_slide(prs, 8, "Experiment 3 | Random Forest", "Many decision trees vote together", ["Highest standalone raw accuracy", "Captures non-linear interactions", "Supports tree-based feature analysis"], "It misses many attrition cases: recall is only 23.9%, so accuracy alone would be misleading.", {"accuracy": forest["test_accuracy"], "ap": forest["test_average_precision"], "roc": forest["test_roc_auc"], "recall": forest["test_recall"]}, PURPLE)
+    svm = standalone["SVM (RBF)"]
+    model_slide(prs, 9, "Experiment 4 | RBF Support Vector Machine", "Finds curved boundaries between risk patterns", ["Strong F1 score: balanced precision and recall", "Captures non-linear combinations", "Second-best standalone PR-AUC"], "Less transparent than Logistic Regression and needs calibration before probability-based blending.", {"accuracy": svm["test_accuracy"], "ap": svm["test_average_precision"], "roc": svm["test_roc_auc"], "recall": svm["test_recall"]}, CORAL)
+    model_slide(prs, 10, "Experiment 5 | Hybrid Model", "25% Logistic Regression + 75% calibrated RBF SVM", ["Best held-out PR-AUC and ROC-AUC", "High precision improves confidence in flagged cases", "Weights selected using training-only cross-validation"], "Recall falls to 39.4%; use Logistic Regression when catching more possible cases is the priority.", {"accuracy": hybrid_metrics["accuracy"], "ap": hybrid_metrics["average_precision"], "roc": hybrid_metrics["roc_auc"], "recall": hybrid_metrics["recall"]}, TEAL)
+
+    # 11 LLM cost
+    slide = base_slide(prs, "LLM Cost Analysis", 11)
+    slide_title(slide, "LLMs are costed as explanation assistants, not attrition scorers", "Cost estimates use local token counts; no LLM API calls were made.")
+    table(slide, ["Model", "Input / MTok", "Output / MTok", "30-row pilot", "441-row hold-out"], [
+        ["GPT-5.6 Terra", "$2.00", "$12.00", f"${gpt_cost['pilot_token_estimate']['estimated_cost_usd']:.3f}", f"${gpt_cost['full_holdout_projection']['estimated_cost_usd']:.3f}"],
+        ["Claude Sonnet 4.6", "$3.00", "$15.00", f"${sonnet_cost['pilot_token_estimate']['estimated_cost_usd']:.3f}", f"${sonnet_cost['full_holdout_projection']['estimated_cost_usd']:.3f}"],
+    ], 0.75, 2.0, [2.65, 1.8, 1.9, 2.1, 2.25], 0.62, 0)
+    add_rect(slide, 0.75, 4.45, 5.45, 1.3, NAVY_2, True, LINE)
+    add_text(slide, "Cost recommendation", 1.02, 4.72, 2.8, 0.24, 12, TEAL, True)
+    add_text(slide, "GPT-5.6 Terra is about 33% lower cost", 1.02, 5.05, 4.7, 0.3, 17, WHITE, True)
+    add_rect(slide, 6.55, 4.45, 5.45, 1.3, NAVY_2, True, LINE)
+    add_text(slide, "Boundary", 6.82, 4.72, 2.8, 0.24, 12, CORAL, True)
+    add_text(slide, "Use LLMs for controlled aggregate explanations only", 6.82, 5.05, 4.8, 0.3, 16, WHITE, True)
+
+    # 12 Result
+    slide = base_slide(prs, "Result", 12)
+    slide_title(slide, "Recommended operating model: Hybrid scoring + constrained LLM explanation")
+    add_rect(slide, 0.75, 1.95, 6.0, 3.9, NAVY_2, True, LINE)
+    add_text(slide, "1. Score with the Hybrid", 1.05, 2.27, 4.7, 0.3, 19, TEAL, True)
+    add_text(slide, "25% Logistic Regression + 75% calibrated RBF SVM", 1.05, 2.78, 4.9, 0.35, 15, WHITE, True)
+    bar(slide, "PR-AUC", hybrid_metrics["average_precision"], 0.7, 1.05, 3.55, 3.2, TEAL, f"{hybrid_metrics['average_precision']:.4f}")
+    bar(slide, "ROC-AUC", hybrid_metrics["roc_auc"], 0.9, 1.05, 4.1, 3.2, PURPLE, f"{hybrid_metrics['roc_auc']:.4f}")
+    bar(slide, "Accuracy", hybrid_metrics["accuracy"], 1.0, 1.05, 4.65, 3.2, AMBER, f"{hybrid_metrics['accuracy']:.1%}")
+    add_text(slide, "Best probability ranking on the held-out test set.", 1.05, 5.15, 4.8, 0.24, 12, MUTED)
+    add_rect(slide, 7.05, 1.95, 4.95, 3.9, NAVY_2, True, LINE)
+    add_text(slide, "2. Explain with GPT-5.6", 7.35, 2.27, 4.1, 0.3, 19, AMBER, True)
+    add_bullets(slide, ["Lowest estimated LLM cost", "Use for human-readable, aggregate summaries", "Never replace model scoring or make employment decisions"], 7.35, 2.9, 3.95, 1.55, 14)
+    add_text(slide, "The hybrid ranks risk. The LLM explains approved aggregate findings.", 7.35, 5.12, 3.95, 0.42, 12, MUTED)
+
+    # 13 Applications
+    slide = base_slide(prs, "Application Areas", 13)
+    slide_title(slide, "Where the output can support better workforce planning")
+    applications = [
+        ("Retention planning", "Spot aggregate pressure patterns and plan voluntary support.", TEAL),
+        ("Capacity planning", "Anticipate knowledge-transfer and staffing contingencies.", PURPLE),
+        ("Data quality", "Identify missing or low-value fields before scaling collection.", AMBER),
+        ("Scenario analysis", "Explore how workforce factors change aggregate risk bands.", CORAL),
+    ]
+    for index, (title, detail, accent) in enumerate(applications):
+        x = 0.75 + (index % 2) * 5.85
+        y = 1.95 + (index // 2) * 2.05
+        add_rect(slide, x, y, 5.35, 1.62, NAVY_2, True, LINE)
+        add_rect(slide, x + 0.24, y + 0.28, 0.42, 0.42, accent, True)
+        add_text(slide, str(index + 1), x + 0.24, y + 0.38, 0.42, 0.12, 8, NAVY, True, PP_ALIGN.CENTER)
+        add_text(slide, title, x + 0.88, y + 0.25, 3.8, 0.25, 16, WHITE, True)
+        add_text(slide, detail, x + 0.88, y + 0.72, 3.9, 0.45, 12, MUTED)
+    add_text(slide, "Not for hiring, firing, promotion, compensation, discipline, or individual adverse action.", 0.75, 6.3, 11.2, 0.3, 13, CORAL, True, PP_ALIGN.CENTER)
+
+    # 14 Application
+    slide = base_slide(prs, "Our Application", 14)
+    slide_title(slide, "A browser-local Employee Attrition Risk Explorer")
+    add_rect(slide, 0.75, 1.95, 7.3, 4.15, color("102A43"), True, LINE)
+    add_rect(slide, 1.05, 2.25, 6.7, 0.45, color("1E4D73"), True)
+    add_text(slide, "Employee Attrition Risk Explorer", 1.28, 2.37, 4.4, 0.16, 11, WHITE, True)
+    for index, label in enumerate(("Hybrid model", "Workforce profile", "Risk estimate")):
+        add_rect(slide, 1.08, 3.03 + index * 0.76, 2.2, 0.48, NAVY_2, True, LINE)
+        add_text(slide, label, 1.25, 3.2 + index * 0.76, 1.7, 0.15, 10, MUTED)
+    add_rect(slide, 3.65, 3.03, 3.72, 2.0, NAVY_2, True, LINE)
+    add_text(slide, "86.4%", 4.55, 3.52, 1.8, 0.4, 29, TEAL, True, PP_ALIGN.CENTER)
+    add_text(slide, "Selected model accuracy", 4.25, 4.1, 2.55, 0.22, 11, MUTED, False, PP_ALIGN.CENTER)
+    add_text(slide, "Profile inputs stay in the browser", 4.0, 4.62, 3.0, 0.2, 10, WHITE, True, PP_ALIGN.CENTER)
+    add_rect(slide, 8.5, 2.05, 3.5, 3.95, NAVY_2, True, LINE)
+    add_text(slide, "What it shows", 8.8, 2.4, 2.75, 0.25, 17, TEAL, True)
+    add_bullets(slide, ["Five selectable classifier views", "Metrics and risk-band distribution", "Dynamic synthetic profile scoring", "Classifier-specific attribute impact"], 8.8, 2.98, 2.7, 1.75, 13)
+    add_text(slide, "Open application", 8.8, 5.18, 2.0, 0.2, 10, MUTED, True)
+    add_text(slide, APP_URL, 8.8, 5.46, 2.7, 0.42, 8, TEAL)
+
+    # 15 Conclusion
+    slide = base_slide(prs, "Conclusion", 15)
+    slide_title(slide, "Three takeaways")
+    takeaways = [
+        ("1", "Measure beyond accuracy", "PR-AUC, ROC-AUC, recall and F1 reveal different trade-offs for an imbalanced attrition dataset.", TEAL),
+        ("2", "Use the hybrid for ranking", "It delivers the strongest held-out PR-AUC and ROC-AUC; Logistic Regression remains best when recall matters most.", PURPLE),
+        ("3", "Keep people in control", "Use results for aggregate planning and voluntary support, never for automated employment decisions.", CORAL),
+    ]
+    for index, (number, title, detail, accent) in enumerate(takeaways):
+        y = 1.95 + index * 1.45
+        add_rect(slide, 0.75, y, 11.25, 1.12, NAVY_2, True, LINE)
+        add_rect(slide, 1.02, y + 0.26, 0.55, 0.55, accent, True)
+        add_text(slide, number, 1.02, y + 0.42, 0.55, 0.15, 10, NAVY, True, PP_ALIGN.CENTER)
+        add_text(slide, title, 1.88, y + 0.22, 3.4, 0.25, 16, WHITE, True)
+        add_text(slide, detail, 1.88, y + 0.62, 8.9, 0.25, 12, MUTED)
+    add_text(slide, "Next step: validate only with approved, representative data under privacy, legal and fairness review.", 0.75, 6.4, 11.3, 0.3, 13, AMBER, True, PP_ALIGN.CENTER)
+
+    # 16 Appendix / Q&A
+    slide = base_slide(prs, "Appendix", 16)
+    slide_title(slide, "Questions? | Resources to reproduce the study")
+    table(slide, ["Resource", "What it contains", "Link"], [
+        ["Colab notebook", "Classifier study and simplified 70/30 workflow", COLAB_URL],
+        ["GitHub repository", "Public source: models, notebook generator and app code", GITHUB_URL],
+        ["Dataset source", "IBM synthetic HR Attrition dataset", DATASET_URL],
+        ["Live application", "Browser-local hybrid explorer", APP_URL],
+    ], 0.75, 1.85, [2.15, 4.25, 4.85], 0.72)
+    add_rect(slide, 0.75, 5.4, 11.25, 0.75, NAVY_2, True, LINE)
+    add_text(slide, "Thank you", 1.05, 5.63, 2.0, 0.25, 20, TEAL, True)
+    add_text(slide, "Open the repository for reproducible code and the notebook for the full study workflow.", 3.1, 5.7, 7.8, 0.18, 11, MUTED)
+
+    prs.save(OUTPUT)
     print(f"Created {OUTPUT}")
 
 
