@@ -1,22 +1,23 @@
 # Employee Attrition Risk Explorer - Google Apps Script
 
-This package is a self-contained Apps Script web app. The browser performs the Random Forest prediction; Apps Script does not execute Python or send profile data to an external service.
+This package is a self-contained Apps Script web app. The browser performs classifier scoring locally, including the recommended Logistic Regression + calibrated RBF SVM hybrid. Apps Script does not execute Python or send profile data to an external service.
 
 ## Build The Model Asset
 
 From `employee_attrition_prediction/`:
 
 ```bash
-.venv/bin/python train.py
+.venv/bin/python compare_classifiers.py
+.venv/bin/python train_hybrid_model.py
 .venv/bin/python export_apps_script_model.py
 ```
 
-This creates `employee-attrition-random-forest.json` and `Model.html` in this directory. `Model.html` embeds the browser-safe model in the Apps Script project; no Google Drive upload or Drive authorization is required.
+This creates `Model.html` and `Portfolio.html` in this directory. They embed the browser-safe classifiers, hybrid weights, held-out metrics, portfolio summaries, and attribute rankings. No Google Drive upload or Drive authorization is required.
 
 ## Deploy
 
 1. Create a standalone Apps Script project at https://script.google.com.
-2. Add `Code.gs`, `Index.html`, and `appsscript.json` from this directory.
+2. Add `Code.gs`, `Index.html`, `Model.html`, `Portfolio.html`, and `appsscript.json` from this directory.
 3. Deploy as a web app. Set **Execute as** to **Me**.
 4. Choose the intended access level, such as **Anyone with Google account** or **Anyone in your organization**.
 5. The browser loads the embedded model and scores profiles locally.
