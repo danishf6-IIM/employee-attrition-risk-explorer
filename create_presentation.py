@@ -101,7 +101,7 @@ def base_slide(prs, section, number):
     add_text(slide, section.upper(), 0.62, 0.35, 4.5, 0.25, 9, TEAL, True)
     add_text(slide, f"{number:02d}", 12.25, 0.32, 0.45, 0.24, 9, MUTED, True, PP_ALIGN.RIGHT)
     add_rect(slide, 0.62, 7.12, 12.1, 0.01, LINE)
-    add_text(slide, "Employee Attrition Prediction | Seminar", 0.62, 7.2, 4.5, 0.18, 8, MUTED)
+    add_text(slide, "Employee Attrition Prediction", 0.62, 7.2, 4.5, 0.18, 8, MUTED)
     return slide
 
 
@@ -174,15 +174,15 @@ def main():
     prs.slide_height = Inches(SLIDE_H)
 
     # 01 Title
-    slide = base_slide(prs, "Seminar", 1)
+    slide = base_slide(prs, "Employee Attrition Prediction", 1)
     add_rect(slide, 0.65, 1.05, 11.9, 5.35, NAVY_2, True, NAVY_2)
     add_text(slide, "From Attrition Data\nto Better Retention Conversations", 1.08, 1.65, 8.3, 1.35, 34, WHITE, True)
     add_text(slide, "An explainable machine-learning study for workforce planning", 1.1, 3.25, 7.6, 0.35, 16, MUTED)
     add_rect(slide, 1.1, 4.05, 1.45, 0.34, TEAL, True)
-    add_text(slide, "SEMINAR DECK", 1.28, 4.14, 1.1, 0.15, 8, NAVY, True, PP_ALIGN.CENTER)
+    add_text(slide, "ATTRITION STUDY", 1.2, 4.14, 1.25, 0.15, 8, NAVY, True, PP_ALIGN.CENTER)
     add_text(slide, "IBM synthetic HR data | 5 classifiers | browser-local application", 1.1, 4.72, 7.8, 0.25, 12, WHITE)
     add_text(slide, "Danish Farid", 1.1, 5.58, 3.5, 0.28, 14, TEAL, True)
-    add_text(slide, "AI & Data Science Seminar", 1.1, 5.9, 4.5, 0.22, 11, MUTED)
+    add_text(slide, "Machine Learning Project", 1.1, 5.9, 4.5, 0.22, 11, MUTED)
     for index, (label, accent) in enumerate((("DATA", TEAL), ("MODELS", PURPLE), ("DECISION", AMBER))):
         x = 9.35 + index * 0.98
         add_rect(slide, x, 2.15, 0.73, 0.73, accent, True)
