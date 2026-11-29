@@ -1,0 +1,7 @@
+.venv
+data
+__pycache__
+*.pptx
+*.docx
+*.md
+apps_script

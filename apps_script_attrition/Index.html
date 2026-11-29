@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root { --ink:#0c1b33; --muted:#60708b; --paper:#fff; --canvas:#eef3f8; --blue:#1769e0; --green:#067647; --amber:#9a5b00; --line:#d7e1ef; }
+    * { box-sizing:border-box; } body { margin:0; background:var(--canvas); color:var(--ink); font-family:Arial,sans-serif; }
+    main { max-width:960px; margin:42px auto; padding:0 20px 42px; } .hero,.panel { background:var(--paper); border:1px solid var(--line); border-radius:18px; box-shadow:0 10px 30px rgba(12,27,51,.08); }
+    .hero { border-top:7px solid var(--blue); padding:28px 30px; margin-bottom:20px; } h1 { margin:0 0 8px; font-size:31px; } p { color:var(--muted); line-height:1.5; }
+    .panel { padding:28px 30px; } h2 { margin:0 0 20px; font-size:19px; } .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    label { font-size:13px; font-weight:700; display:block; } input,select { color:var(--ink); width:100%; border:1px solid #b9c8dc; border-radius:9px; font:inherit; margin-top:6px; padding:10px; }
+    button { background:var(--blue); border:0; border-radius:9px; color:#fff; cursor:pointer; font-size:15px; font-weight:700; margin-top:24px; padding:12px 18px; } button:disabled { opacity:.6; cursor:wait; }
+    #status { color:var(--muted); font-size:13px; margin:14px 0 0; } #result { display:none; border-radius:11px; margin-top:20px; padding:18px; } .low { background:#e9f9ef; color:var(--green); } .medium { background:#fff4df; color:var(--amber); } .high { background:#ffead5; color:#a04400; } .critical { background:#fee4e2; color:#b42318; }
+    .notice { font-size:12px; margin-top:24px; } .portfolio,.study { margin-bottom:20px; } .portfolio h2 { margin-bottom:6px; } .portfolio-intro { font-size:13px; margin:0 0 18px; } .portfolio-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; } .stat { border:1px solid var(--line); border-radius:12px; padding:14px; } .stat-label { color:var(--muted); font-size:11px; font-weight:700; text-transform:uppercase; } .stat-value { font-size:25px; font-weight:700; margin:6px 0 2px; } .stat-detail { color:var(--muted); font-size:12px; } .risk-cards { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:14px; } .risk-card { border-radius:10px; padding:11px; } .risk-card strong { display:block; font-size:19px; margin:4px 0; } .planning-signal { border-left:5px solid var(--blue); background:#f5f8fd; border-radius:8px; margin-top:14px; padding:14px; } .planning-signal strong { color:var(--ink); display:block; margin-bottom:4px; } .planning-signal span { color:var(--muted); font-size:13px; } .band-chart { display:grid; gap:10px; margin-top:18px; } .band-row { align-items:center; display:grid; gap:10px; grid-template-columns:70px 1fr 76px; font-size:12px; } .band-track { background:#eef2f6; border-radius:99px; height:10px; overflow:hidden; } .band-fill { height:100%; border-radius:99px; } .band-value { color:var(--muted); text-align:right; } .insights { margin-top:18px; } .insights h3 { font-size:15px; margin:0 0 5px; } .insights-note { font-size:12px; margin:0 0 10px; } .insight-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; } .insight-column { border:1px solid var(--line); border-radius:10px; padding:12px; } .insight-column h4 { font-size:13px; margin:0 0 8px; } .insight-item { border-top:1px solid #e9eff6; display:flex; font-size:12px; justify-content:space-between; padding:7px 0; } .insight-item:first-of-type { border-top:0; } .insight-item span:last-child { color:var(--muted); text-align:right; } .study-grid { display:grid; grid-template-columns:1.1fr .9fr; gap:16px; } .study-card { border:1px solid var(--line); border-radius:12px; padding:16px; } .study-card h3 { font-size:15px; margin:0 0 8px; } .study-card p { font-size:13px; margin:0 0 10px; } .metric { color:var(--blue); font-size:23px; font-weight:700; } .cost-table { border-collapse:collapse; font-size:12px; width:100%; } .cost-table th,.cost-table td { border-bottom:1px solid var(--line); padding:8px 4px; text-align:left; } .cost-table th { color:var(--muted); font-size:11px; text-transform:uppercase; } .recommended { background:#edf5ff; border-left:5px solid var(--blue); } .study-note { color:var(--muted); font-size:12px; margin:12px 0 0; } .result-grid { display:grid; grid-template-columns:160px 1fr; gap:20px; align-items:center; } .risk-number { font-size:34px; font-weight:700; } .scenario-title { font-size:13px; font-weight:700; margin:0 0 10px; } .scenario-panels { display:grid; gap:10px; grid-template-columns:1fr 1fr; } .scenario-panel { border:1px solid rgba(12,27,51,.14); border-radius:8px; padding:10px; } .scenario-panel h4 { font-size:12px; margin:0 0 6px; } .scenario-row { align-items:center; display:grid; gap:8px; grid-template-columns:46px 1fr 42px; font-size:12px; margin:6px 0; } .scenario-track { background:rgba(12,27,51,.12); border-radius:99px; height:8px; overflow:hidden; } .scenario-fill { background:currentColor; border-radius:99px; height:100%; min-width:2px; } .scenario-selected { font-weight:700; } .result-explanation { font-size:12px; margin:12px 0 0; } @media (max-width:650px) { main { margin-top:18px; } .grid,.portfolio-grid,.risk-cards,.insight-grid,.study-grid { grid-template-columns:1fr 1fr; } .study-grid,.result-grid,.scenario-panels { grid-template-columns:1fr; } }
+    .selection-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; } .selection-card { border:1px solid var(--line); border-radius:12px; padding:16px; } .selection-card h3 { font-size:14px; margin:0 0 10px; } .selection-summary { background:#f5f8fd; border-radius:8px; font-size:12px; margin-top:12px; padding:10px; } .attribute-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:18px; } .attribute-list { border:1px solid var(--line); border-radius:10px; padding:12px; } .attribute-list h3 { font-size:13px; margin:0 0 8px; } .attribute-row { align-items:center; display:grid; gap:8px; grid-template-columns:1fr 70px; font-size:12px; padding:6px 0; } .attribute-bar { background:#e8eff8; border-radius:99px; height:7px; overflow:hidden; } .attribute-bar span { background:var(--blue); display:block; height:100%; } .legend { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; } .legend-item { align-items:center; display:flex; font-size:12px; gap:6px; } .legend-dot { border-radius:99px; height:10px; width:10px; } @media (max-width:650px) { .selection-grid,.attribute-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero"><h1>Employee Attrition Risk Explorer</h1><p>Browser-local classifier comparison on a synthetic coursework dataset. It supports research and voluntary retention conversations only, never automated employment decisions.</p></section>
+    <section class="panel study">
+      <h2>Choose The Study Configuration</h2>
+      <div class="selection-grid">
+        <div class="selection-card"><h3>Classifier</h3><select id="classifier-select"></select><div class="selection-summary" id="classifier-summary"></div></div>
+        <div class="selection-card"><h3>LLM comparison</h3><select id="llm-select"><option value="gpt">GPT-5.6 Terra (recommended cost)</option><option value="sonnet">Claude Sonnet 4.6</option></select><div class="selection-summary" id="llm-summary"></div></div>
+      </div>
+      <div class="attribute-grid"><div class="attribute-list"><h3>Top 5 attributes with highest impact</h3><div id="highest-attributes"></div></div><div class="attribute-list"><h3>Top 5 attributes with lowest impact</h3><div id="lowest-attributes"></div></div></div>
+    </section>
+    <section class="panel portfolio">
+      <h2>Workforce Portfolio Projection</h2>
+      <p class="portfolio-intro">Aggregate scoring across the full synthetic sample dataset. This view supports workforce planning only; it does not display or recommend actions for individual employees.</p>
+      <div class="portfolio-grid">
+        <div class="stat"><div class="stat-label">Employees scored</div><div class="stat-value" id="workforce-size">-</div><div class="stat-detail">synthetic sample</div></div>
+        <div class="stat"><div class="stat-label">Average predicted risk</div><div class="stat-value" id="average-risk">-</div><div class="stat-detail">portfolio-level signal</div></div>
+        <div class="stat"><div class="stat-label">High + critical</div><div class="stat-value" id="high-priority">-</div><div class="stat-detail">support-priority cohort</div></div>
+        <div class="stat"><div class="stat-label">Risk bands</div><div class="stat-value" id="risk-coverage">4</div><div class="stat-detail">low to critical</div></div>
+      </div>
+       <div class="risk-cards" id="risk-cards"></div>
+       <div class="band-chart" id="band-chart" aria-label="Workforce risk-band distribution"></div>
+      <div class="planning-signal"><strong id="planning-sentiment">-</strong><span id="planning-detail">-</span></div>
+    </section>
+    <section class="panel">
+      <h2>Workforce Profile</h2>
+      <form id="profile">
+        <div class="grid" id="profile-fields"></div>
+        <button id="submit" type="submit">Estimate attrition risk</button>
+      </form>
+      <p id="status">Browser-local classifier scoring is ready.</p>
+       <div id="result"></div>
+       <div class="legend"><span class="legend-item"><i class="legend-dot" style="background:#067647"></i>Low: below 25%</span><span class="legend-item"><i class="legend-dot" style="background:#d79900"></i>Medium: 25–49.9%</span><span class="legend-item"><i class="legend-dot" style="background:#dc6803"></i>High: 50–74.9%</span><span class="legend-item"><i class="legend-dot" style="background:#b42318"></i>Critical: 75%+</span></div>
+      <p class="notice">The result is probabilistic, not causal. Do not enter real employee information unless privacy, governance, and legal review have been completed.</p>
+    </section>
+  </main>
+  <?!= include('Model'); ?>
+  <?!= include('Portfolio'); ?>
+  <script>
+    const model = window.ATTRITION_MODEL;
+    const portfolios = window.ATTRITION_PORTFOLIO;
+    const defaults = {
+      DailyRate:800, Department:'Research & Development', Education:3, EducationField:'Life Sciences', EnvironmentSatisfaction:3,
+      HourlyRate:65, JobInvolvement:3, JobLevel:2, JobRole:'Research Scientist', MaritalStatus:'Married', MonthlyRate:14000,
+      NumCompaniesWorked:2, PercentSalaryHike:14, PerformanceRating:3, RelationshipSatisfaction:3, TotalWorkingYears:6,
+      TrainingTimesLastYear:3, YearsInCurrentRole:3, YearsWithCurrManager:3, Age:32, MonthlyIncome:5000,
+      OverTime:'No', JobSatisfaction:3, YearsAtCompany:5, DistanceFromHome:8, BusinessTravel:'Travel_Rarely',
+      StockOptionLevel:1, WorkLifeBalance:3, YearsSinceLastPromotion:2
+    };
+    const el = (id) => document.getElementById(id);
+    const labels = {
+      Age:'Age', BusinessTravel:'Business travel', DailyRate:'Daily rate', Department:'Department', DistanceFromHome:'Distance from home',
+      Education:'Education level', EducationField:'Education field', EnvironmentSatisfaction:'Environment satisfaction', HourlyRate:'Hourly rate',
+      JobInvolvement:'Job involvement', JobLevel:'Job level', JobRole:'Job role', JobSatisfaction:'Job satisfaction', MaritalStatus:'Marital status',
+      MonthlyIncome:'Monthly income', MonthlyRate:'Monthly rate', NumCompaniesWorked:'Companies worked', OverTime:'Works overtime', PercentSalaryHike:'Salary hike %',
+      PerformanceRating:'Performance rating', RelationshipSatisfaction:'Relationship satisfaction', StockOptionLevel:'Stock option level',
+      TotalWorkingYears:'Total working years', TrainingTimesLastYear:'Training times last year', WorkLifeBalance:'Work-life balance',
+      YearsAtCompany:'Years at company', YearsInCurrentRole:'Years in current role', YearsSinceLastPromotion:'Years since last promotion', YearsWithCurrManager:'Years with current manager'
+    };
+    function getProfile() {
+      const profile = { ...defaults };
+      [...ranking().highest, ...ranking().lowest].forEach((item) => {
+        const field = el(`profile-${item.attribute}`);
+        if (field) profile[item.attribute] = activeModel().schema.numeric_columns.includes(item.attribute) ? Number(field.value) : field.value;
+      });
+      return profile;
+    }
+    function selectedClassifier() { return el('classifier-select').value; }
+    function activeModel() { return model.models[selectedClassifier()]; }
+    function ranking() { return model.importanceByClassifier[selectedClassifier()]; }
+    function vectorize(profile, schema) {
+      const values = [];
+      schema.numeric_columns.forEach((column, index) => {
+        const value = Number.isFinite(Number(profile[column])) ? Number(profile[column]) : schema.numeric_medians[index];
+        values.push((value - schema.numeric_mean[index]) / schema.numeric_scale[index]);
+      });
+      schema.categorical_columns.forEach((column) => schema.categories[column].forEach((category) => values.push(profile[column] === category ? 1 : 0)));
+      return values;
+    }
+    function sigmoid(value) { return value >= 0 ? 1 / (1 + Math.exp(-value)) : Math.exp(value) / (1 + Math.exp(value)); }
+    function scoreTree(tree, features) {
+        let node = 0;
+        while (tree.left[node] !== -1) node = features[tree.feature[node]] <= tree.threshold[node] ? tree.left[node] : tree.right[node];
+        return tree.probability[node];
+    }
+    function scoreLogistic(features, classifier) {
+      return sigmoid(classifier.intercept + classifier.coef.reduce((sum, weight, index) => sum + weight * features[index], 0));
+    }
+    function scoreSvm(features, classifier) {
+      const decision = classifier.intercept + classifier.supportVectors.reduce((sum, vector, index) => {
+          const distance = vector.reduce((total, value, feature) => total + (value - features[feature]) ** 2, 0);
+          return sum + classifier.dualCoef[index] * Math.exp(-classifier.gamma * distance);
+      }, 0);
+      return sigmoid(-(classifier.probA * decision + classifier.probB));
+    }
+    function score(profile) {
+      const selected = activeModel();
+      const features = vectorize(profile, selected.schema);
+      if (selected.kind === 'logistic') return scoreLogistic(features, selected);
+      if (selected.kind === 'tree') return scoreTree(selected.tree, features);
+      if (selected.kind === 'forest') return selected.trees.reduce((sum, tree) => sum + scoreTree(tree, features), 0) / selected.trees.length;
+      if (selected.kind === 'svm') return scoreSvm(features, selected);
+      if (selected.kind === 'hybrid') {
+        const logistic = scoreLogistic(features, selected.logistic);
+        const calibratedSvm = selected.calibratedSvm.reduce((sum, classifier) => sum + scoreSvm(features, classifier), 0) / selected.calibratedSvm.length;
+        return selected.weights.logistic * logistic + selected.weights.calibratedSvm * calibratedSvm;
+      }
+    }
+    function riskBand(risk) {
+      if (risk >= 0.75) return 'Critical';
+      if (risk >= 0.50) return 'High';
+      if (risk >= 0.25) return 'Medium';
+      return 'Low';
+    }
+    function renderAttributes() {
+      const selectedRanking = ranking();
+      const values = [...selectedRanking.highest, ...selectedRanking.lowest].map((item) => Math.abs(item.average_precision_decrease));
+      const maximum = Math.max(...values);
+      const render = (item) => `<div class="attribute-row"><span>${labels[item.attribute] || item.attribute}<div class="attribute-bar"><span style="width:${Math.abs(item.average_precision_decrease) / maximum * 100}%"></span></div></span><strong>${item.average_precision_decrease.toFixed(3)}</strong></div>`;
+      el('highest-attributes').innerHTML = selectedRanking.highest.map(render).join('');
+      el('lowest-attributes').innerHTML = selectedRanking.lowest.map(render).join('');
+    }
+    function renderProfileFields() {
+      const schema = activeModel().schema;
+      const fields = [];
+      const used = new Set();
+      [['High impact', ranking().highest], ['Low impact', ranking().lowest]].forEach(([impact, items]) => items.forEach((item) => {
+        if (used.has(item.attribute)) return;
+        used.add(item.attribute);
+        const attribute = item.attribute;
+        const value = defaults[attribute];
+        if (schema.categorical_columns.includes(attribute)) {
+          const options = schema.categories[attribute].map((option) => `<option value="${option}" ${option === value ? 'selected' : ''}>${option}</option>`).join('');
+          fields.push(`<label>${impact} · ${labels[attribute] || attribute}<select id="profile-${attribute}">${options}</select></label>`);
+        } else {
+          fields.push(`<label>${impact} · ${labels[attribute] || attribute}<input id="profile-${attribute}" type="number" step="any" value="${value}"></label>`);
+        }
+      }));
+      el('profile-fields').innerHTML = fields.join('');
+    }
+    function renderSelection() {
+      const selected = selectedClassifier();
+      const metric = model.metrics.find((item) => item.model === selected);
+      el('classifier-summary').innerHTML = `<strong>${selected === model.recommendedClassifier ? 'Recommended classifier' : 'Selected classifier'}</strong><br>Held-out accuracy ${(metric.test_accuracy * 100).toFixed(1)}% · PR-AUC ${metric.test_average_precision.toFixed(4)} · ROC-AUC ${metric.test_roc_auc.toFixed(4)} · F1 ${metric.test_f1.toFixed(4)}`;
+      const gpt = el('llm-select').value === 'gpt';
+      el('llm-summary').innerHTML = gpt ? '<strong>Recommended cost: GPT-5.6 Terra</strong><br>$0.031 for 30 rows · $0.449 for 441 rows' : '<strong>Claude Sonnet 4.6</strong><br>$0.041 for 30 rows · $0.597 for 441 rows';
+      el('status').textContent = `${selected} loaded. Profile scoring happens in this browser; LLM selection changes the cost comparison only.`;
+    }
+    function renderPortfolio() {
+      const portfolio = portfolios[selectedClassifier()];
+      el('workforce-size').textContent = portfolio.workforceSize.toLocaleString();
+      el('average-risk').textContent = `${portfolio.averagePredictedRisk}%`;
+      el('high-priority').textContent = `${portfolio.highPriorityCount.toLocaleString()} (${portfolio.highPriorityPercent}%)`;
+      el('planning-sentiment').textContent = `${selectedClassifier()} dataset result`;
+      el('planning-detail').textContent = `Aggregate result from all ${portfolio.workforceSize.toLocaleString()} synthetic records. This is not a hiring recommendation.`;
+      const colors = { Low:'low', Medium:'medium', High:'high', Critical:'critical' };
+       el('risk-cards').innerHTML = ['Low', 'Medium', 'High', 'Critical'].map((band) => {
+         const value = portfolio.bands[band];
+         return `<div class="risk-card ${colors[band]}"><span>${band}</span><strong>${value.count.toLocaleString()}</strong><span>${value.percent}% of workforce</span></div>`;
+       }).join('');
+       const fillColors = { Low:'#067647', Medium:'#d79900', High:'#dc6803', Critical:'#b42318' };
+       el('band-chart').innerHTML = ['Low', 'Medium', 'High', 'Critical'].map((band) => {
+         const value = portfolio.bands[band];
+         return `<div class="band-row"><strong>${band}</strong><div class="band-track"><div class="band-fill" style="width:${value.percent}%;background:${fillColors[band]}"></div></div><span class="band-value">${value.percent}% (${value.count})</span></div>`;
+       }).join('');
+    }
+     Object.keys(model.models).forEach((name) => el('classifier-select').insertAdjacentHTML('beforeend', `<option value="${name}">${name}${name === model.recommendedClassifier ? ' (recommended)' : ''}</option>`));
+     el('classifier-select').value = model.recommendedClassifier;
+     function updateDashboard() { renderSelection(); renderPortfolio(); renderAttributes(); renderProfileFields(); el('result').style.display = 'none'; }
+     el('classifier-select').addEventListener('change', updateDashboard);
+     el('llm-select').addEventListener('change', renderSelection);
+     updateDashboard();
+      function renderPrediction() {
+        const profile = getProfile();
+        const risk = score(profile);
+        const band = riskBand(risk);
+        const result = el('result');
+        result.className = band.toLowerCase();
+        result.innerHTML = `<div class="stat-label">Selected classifier risk signal</div><div class="risk-number">${(risk * 100).toFixed(1)}%</div><strong>${band}</strong><p class="result-explanation">Generated by ${selectedClassifier()} for this synthetic profile. Academic demonstration only; never use it as an automated employment decision.</p>`;
+        result.style.display = 'block';
+      }
+      el('profile').addEventListener('submit', (event) => {
+        event.preventDefault();
+        renderPrediction();
+      });
+      el('profile').addEventListener('input', () => {
+        if (el('result').style.display === 'block') renderPrediction();
+      });
+      el('profile').addEventListener('change', () => {
+        if (el('result').style.display === 'block') renderPrediction();
+      });
+  </script>
+</body>
+</html>

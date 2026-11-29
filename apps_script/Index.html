@@ -1,0 +1,80 @@
+<!doctype html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      :root { color-scheme: light; font-family: Arial, sans-serif; }
+      body { background: #f4f7fb; color: #14213d; margin: 0; }
+      main { margin: 36px auto; max-width: 880px; padding: 0 22px; }
+      .hero, .card { background: #fff; border-radius: 16px; box-shadow: 0 8px 28px rgba(20, 33, 61, .1); padding: 28px; }
+      .hero { border-left: 8px solid #1f6feb; margin-bottom: 22px; }
+      h1 { margin: 0 0 8px; } h2 { margin-top: 0; font-size: 20px; }
+      p { line-height: 1.5; } .grid { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      label { display: grid; font-size: 13px; font-weight: bold; gap: 6px; }
+      input, select { border: 1px solid #b8c4d9; border-radius: 8px; box-sizing: border-box; font: inherit; padding: 10px; width: 100%; }
+      button { background: #1f6feb; border: 0; border-radius: 8px; color: white; cursor: pointer; font-size: 16px; font-weight: bold; margin-top: 22px; padding: 12px 18px; }
+      button:disabled { background: #8ba8cf; cursor: wait; }
+      #result { display: none; margin-top: 20px; padding: 18px; border-radius: 10px; }
+      .lower { background: #e8f5e9; color: #175c2d; } .higher { background: #fff4e5; color: #8a4b08; }
+      .notice { color: #4b5563; font-size: 13px; margin-top: 20px; }
+      @media (max-width: 650px) { .grid { grid-template-columns: 1fr; } main { margin-top: 18px; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <h1>Employee Attrition Risk Explorer</h1>
+        <p>Academic demonstration using a Random Forest classifier. It supports voluntary retention conversations and must never be used for automated or adverse employment decisions.</p>
+      </section>
+      <section class="card">
+        <h2>Workforce Profile</h2>
+        <form id="profile-form">
+          <div class="grid">
+            <label>Age<input name="age" type="number" min="18" max="70" value="32" required></label>
+            <label>Monthly income<input name="monthly_income" type="number" min="0" value="5000" required></label>
+            <label>Works overtime<select name="overtime"><option>No</option><option>Yes</option></select></label>
+            <label>Job satisfaction (1-4)<input name="job_satisfaction" type="number" min="1" max="4" value="3" required></label>
+            <label>Years at company<input name="years_at_company" type="number" min="0" max="50" value="5" required></label>
+            <label>Distance from home<input name="distance_from_home" type="number" min="0" max="100" value="8" required></label>
+            <label>Business travel<select name="business_travel"><option>Non-Travel</option><option selected>Travel_Rarely</option><option>Travel_Frequently</option></select></label>
+            <label>Stock option level<input name="stock_option_level" type="number" min="0" max="3" value="1" required></label>
+            <label>Work-life balance (1-4)<input name="work_life_balance" type="number" min="1" max="4" value="3" required></label>
+            <label>Years since last promotion<input name="years_since_promotion" type="number" min="0" max="50" value="2" required></label>
+          </div>
+          <button id="submit" type="submit">Estimate attrition risk</button>
+        </form>
+        <div id="result"></div>
+        <p class="notice">The prediction is probabilistic, not causal. Do not submit real employee information unless your organization has approved the privacy and governance controls.</p>
+      </section>
+    </main>
+    <script>
+      const form = document.getElementById('profile-form');
+      const button = document.getElementById('submit');
+      const result = document.getElementById('result');
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const profile = Object.fromEntries(new FormData(form));
+        ['age', 'monthly_income', 'job_satisfaction', 'years_at_company', 'distance_from_home', 'stock_option_level', 'work_life_balance', 'years_since_promotion']
+          .forEach((field) => profile[field] = Number(profile[field]));
+        button.disabled = true;
+        button.textContent = 'Estimating...';
+        google.script.run
+          .withSuccessHandler((data) => {
+            result.className = data.risk_band;
+            result.innerHTML = `<strong>${data.risk_band === 'higher' ? 'Higher' : 'Lower'} risk signal: ${(data.attrition_risk * 100).toFixed(1)}%</strong><br>${data.notice}`;
+            result.style.display = 'block';
+            button.disabled = false;
+            button.textContent = 'Estimate attrition risk';
+          })
+          .withFailureHandler((error) => {
+            result.className = 'higher';
+            result.textContent = error.message || 'Unable to obtain a prediction.';
+            result.style.display = 'block';
+            button.disabled = false;
+            button.textContent = 'Estimate attrition risk';
+          })
+          .predict(profile);
+      });
+    </script>
+  </body>
+</html>

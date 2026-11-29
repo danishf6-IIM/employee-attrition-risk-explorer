@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+
+# Generated model data and local training outputs.
+artifacts/
+data/
+apps_script_attrition/Model.html
+apps_script_attrition/Portfolio.html
+apps_script_attrition/.clasp.json
+apps_script_attrition/employee-attrition-random-forest.json
+
+# Local Drive and OAuth helpers are intentionally not published.
+upload_data_to_drive.py
+upload_notebook_to_drive.py
+apps_script_attrition/sync_model_to_drive.py
+
+# Generated presentation and proposal files.
+*.pptx
+*.docx
