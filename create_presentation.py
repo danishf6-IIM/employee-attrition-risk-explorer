@@ -53,7 +53,7 @@ def add_rect(slide, x, y, w, h, fill, radius=False, line=None):
 
 
 def add_text(slide, text, x, y, w, h, size=18, color_value=WHITE, bold=False,
-             align=PP_ALIGN.LEFT, font="Aptos", valign=MSO_ANCHOR.TOP):
+             align=PP_ALIGN.LEFT, font="Aptos", valign=MSO_ANCHOR.TOP, link=None):
     box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     frame = box.text_frame
     frame.clear()
@@ -70,6 +70,8 @@ def add_text(slide, text, x, y, w, h, size=18, color_value=WHITE, bold=False,
     paragraph.font.size = Pt(size)
     paragraph.font.bold = bold
     paragraph.font.color.rgb = color_value
+    if link:
+        paragraph.runs[0].hyperlink.address = link
     return box
 
 
@@ -133,8 +135,10 @@ def table(slide, columns, rows, x, y, widths, row_height=0.45, highlight_row=Non
             fill = color("213B59")
         for value, width in zip(row, widths):
             add_rect(slide, cursor, y + row_height * (row_index + 1), width, row_height, fill, False, LINE)
-            add_text(slide, str(value), cursor + 0.08, y + row_height * (row_index + 1) + 0.11,
-                     width - 0.16, 0.18, 9, WHITE, row_index == highlight_row)
+            value = str(value)
+            add_text(slide, value, cursor + 0.08, y + row_height * (row_index + 1) + 0.11,
+                     width - 0.16, 0.18, 9, TEAL if value.startswith("http") else WHITE,
+                     row_index == highlight_row, link=value if value.startswith("http") else None)
             cursor += width
 
 
@@ -327,7 +331,7 @@ def main():
     add_text(slide, "What it shows", 8.8, 2.4, 2.75, 0.25, 17, TEAL, True)
     add_bullets(slide, ["Five selectable classifier views", "Metrics and risk-band distribution", "Dynamic synthetic profile scoring", "Classifier-specific attribute impact"], 8.8, 2.98, 2.7, 1.75, 13)
     add_text(slide, "Open application", 8.8, 5.18, 2.0, 0.2, 10, MUTED, True)
-    add_text(slide, APP_URL, 8.8, 5.46, 2.7, 0.42, 8, TEAL)
+    add_text(slide, APP_URL, 8.8, 5.46, 2.7, 0.42, 8, TEAL, link=APP_URL)
 
     # 15 Conclusion
     slide = base_slide(prs, "Conclusion", 15)
