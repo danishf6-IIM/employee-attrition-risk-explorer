@@ -11,8 +11,6 @@ from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
-    average_precision_score,
-    balanced_accuracy_score,
     confusion_matrix,
     f1_score,
     precision_score,
@@ -35,11 +33,9 @@ DROP_COLUMNS = ["Attrition", "EmployeeNumber", "EmployeeCount", "Over18", "Stand
 SCORING = {
     "accuracy": "accuracy",
     "roc_auc": "roc_auc",
-    "average_precision": "average_precision",
     "precision": "precision",
     "recall": "recall",
     "f1": "f1",
-    "balanced_accuracy": "balanced_accuracy",
 }
 
 
@@ -117,11 +113,9 @@ def main():
         test_metrics = {
             "accuracy": accuracy_score(y_test, predictions),
             "roc_auc": roc_auc_score(y_test, ranking_scores),
-            "average_precision": average_precision_score(y_test, ranking_scores),
             "precision": precision_score(y_test, predictions, zero_division=0),
             "recall": recall_score(y_test, predictions, zero_division=0),
             "f1": f1_score(y_test, predictions, zero_division=0),
-            "balanced_accuracy": balanced_accuracy_score(y_test, predictions),
         }
         row = {"model": name, "fit_seconds": round(fit_seconds, 3)}
         for metric, value in test_metrics.items():
@@ -135,7 +129,7 @@ def main():
         }
 
     comparison = pd.DataFrame(rows).sort_values(
-        ["test_average_precision", "test_roc_auc", "test_f1"], ascending=False
+        ["test_roc_auc", "test_f1", "test_accuracy"], ascending=False
     )
     ARTIFACTS.mkdir(exist_ok=True)
     comparison.to_csv(CSV_PATH, index=False)
@@ -145,11 +139,11 @@ def main():
             "models": list(classifiers),
             "split": "70/30 stratified hold-out split, random_state=42",
             "cross_validation": "5-fold stratified CV on training partition only",
-            "selection_order": ["test_average_precision", "test_roc_auc", "test_f1"],
+            "selection_order": ["test_roc_auc", "test_f1", "test_accuracy"],
             "protected_or_identifier_fields_excluded": ["Gender", "EmployeeNumber"],
         },
         "recommended_model": winner["model"],
-        "recommendation_reason": "Highest held-out average precision, then ROC-AUC and F1 among the compared models.",
+        "recommendation_reason": "Highest held-out ROC-AUC, then F1 and accuracy among the compared models.",
         "models": details,
         "results": comparison.to_dict(orient="records"),
     }

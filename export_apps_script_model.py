@@ -11,7 +11,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.inspection import permutation_importance
-from sklearn.metrics import average_precision_score
+from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -107,7 +107,7 @@ def hybrid_probabilities(hybrid, features):
 
 
 def hybrid_importance(hybrid, features, target):
-    baseline = average_precision_score(target, hybrid_probabilities(hybrid, features))
+    baseline = roc_auc_score(target, hybrid_probabilities(hybrid, features))
     generator = np.random.default_rng(42)
     rows = []
     for column in features.columns:
@@ -115,12 +115,12 @@ def hybrid_importance(hybrid, features, target):
         for _ in range(10):
             permuted = features.copy()
             permuted[column] = generator.permutation(permuted[column].to_numpy())
-            decreases.append(baseline - average_precision_score(target, hybrid_probabilities(hybrid, permuted)))
-        rows.append({"attribute": column, "average_precision_decrease": float(np.mean(decreases))})
-    ranking = pd.DataFrame(rows).sort_values("average_precision_decrease", ascending=False)
+            decreases.append(baseline - roc_auc_score(target, hybrid_probabilities(hybrid, permuted)))
+        rows.append({"attribute": column, "roc_auc_decrease": float(np.mean(decreases))})
+    ranking = pd.DataFrame(rows).sort_values("roc_auc_decrease", ascending=False)
     return {
         "highest": ranking.head(5).round(4).to_dict(orient="records"),
-        "lowest": ranking.tail(5).sort_values("average_precision_decrease").round(4).to_dict(orient="records"),
+        "lowest": ranking.tail(5).sort_values("roc_auc_decrease").round(4).to_dict(orient="records"),
     }
 
 
@@ -183,15 +183,15 @@ def main():
         exports[name] = export_classifier(name, pipeline)
         portfolios[name] = portfolio(pipeline.predict_proba(features)[:, 1], data)
         importance = permutation_importance(
-            pipeline, x_test, y_test, scoring="average_precision", n_repeats=10, random_state=42, n_jobs=1
+            pipeline, x_test, y_test, scoring="roc_auc", n_repeats=10, random_state=42, n_jobs=1
         )
         ranking = pd.DataFrame({
             "attribute": features.columns,
-            "average_precision_decrease": importance.importances_mean,
-        }).sort_values("average_precision_decrease", ascending=False)
+            "roc_auc_decrease": importance.importances_mean,
+        }).sort_values("roc_auc_decrease", ascending=False)
         importance_by_classifier[name] = {
             "highest": ranking.head(5).round(4).to_dict(orient="records"),
-            "lowest": ranking.tail(5).sort_values("average_precision_decrease").round(4).to_dict(orient="records"),
+            "lowest": ranking.tail(5).sort_values("roc_auc_decrease").round(4).to_dict(orient="records"),
         }
 
     comparison = json.loads(COMPARISON_PATH.read_text())

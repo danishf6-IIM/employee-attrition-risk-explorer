@@ -111,7 +111,7 @@ def main():
         "Exclude employee identifiers and Gender from the predictive inputs to avoid inappropriate use of identifiers and protected attributes in the demonstration.",
         "Prepare numeric data through missing-value handling and categorical data through one-hot encoding in one reproducible machine-learning pipeline.",
         "Train a Random Forest classification model using a stratified 70/30 training and test split so the attrition class is represented in both sets.",
-        "Evaluate the model using ROC-AUC, average precision, precision, recall, F1-score, feature importance, and a confusion matrix rather than accuracy alone.",
+        "Evaluate the model using ROC-AUC, precision, recall, F1-score, feature importance, and a confusion matrix rather than accuracy alone.",
     ])
     source = document.add_paragraph(style="List Bullet")
     source.paragraph_format.left_indent = Inches(0.2)

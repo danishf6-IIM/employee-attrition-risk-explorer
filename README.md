@@ -30,7 +30,7 @@ python export_apps_script_model.py
 2. Create a standalone Apps Script project at https://script.google.com and authenticate `clasp` for your own Google account.
 3. From `apps_script_attrition/`, push `Code.gs`, `Index.html`, `Model.html`, `Portfolio.html`, and `appsscript.json` to that project, then deploy it as a web app.
 
-The Apps Script predictor supports the browser-exported Logistic Regression + calibrated SVM hybrid, alongside the four standalone classifiers. The hybrid is the default because it has the strongest refreshed held-out PR-AUC and ROC-AUC.
+The Apps Script predictor supports the browser-exported Logistic Regression + calibrated SVM hybrid, alongside the four standalone classifiers. The default classifier is selected using held-out ROC-AUC.
 
 ## Model Study
 

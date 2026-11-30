@@ -22,5 +22,5 @@ This demonstration must not be used to make automated, adverse, or high-impact e
 
 - Model: class-balanced Random Forest classifier
 - Preprocessing: median imputation for numeric features and one-hot encoding for categorical features
-- Evaluation: ROC-AUC and average precision on a held-out test split
+- Evaluation: ROC-AUC on a held-out test split
 - Protected attribute handling: Gender is excluded from model inputs

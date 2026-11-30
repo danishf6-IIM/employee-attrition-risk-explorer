@@ -153,7 +153,7 @@ def model_slide(prs, number, name, idea, strengths, watch_out, metrics, accent):
     slide = base_slide(prs, "Experiments", number)
     slide_title(slide, name, idea)
     metric_card(slide, 0.75, 1.95, 2.6, "Accuracy", f"{metrics['accuracy']:.1%}", accent=accent)
-    metric_card(slide, 3.62, 1.95, 2.6, "PR-AUC", f"{metrics['ap']:.4f}", "Minority-class ranking", accent=accent)
+    metric_card(slide, 3.62, 1.95, 2.6, "Precision", f"{metrics['precision']:.1%}", "Reliability of attrition alerts", accent=accent)
     metric_card(slide, 6.49, 1.95, 2.6, "ROC-AUC", f"{metrics['roc']:.4f}", "Overall ranking", accent=accent)
     metric_card(slide, 9.36, 1.95, 2.6, "Recall", f"{metrics['recall']:.1%}", "Attrition cases found", accent=accent)
     add_rect(slide, 0.75, 3.65, 5.55, 2.45, NAVY_2, True, LINE)
@@ -172,6 +172,7 @@ def main():
     sonnet_cost = json.loads(SONNET_COST_PATH.read_text())
     standalone = {item["model"]: item for item in comparison["results"]}
     hybrid_metrics = hybrid["held_out_test_results"]["hybrid"]
+    hybrid_weights = hybrid["selected_weights"]
 
     prs = Presentation()
     prs.slide_width = Inches(SLIDE_W)
@@ -226,7 +227,7 @@ def main():
     steps = [
         ("1", "Prepare", "Clean data, remove identifiers and protected inputs", TEAL),
         ("2", "Compare", "Train four standalone classifiers on the same split", PURPLE),
-        ("3", "Validate", "Rank with PR-AUC, ROC-AUC, recall and F1", AMBER),
+        ("3", "Validate", "Rank with ROC-AUC, precision, recall and F1", AMBER),
         ("4", "Combine", "Test a calibrated Logistic Regression + SVM hybrid", CORAL),
         ("5", "Apply", "Browser-local explorer for synthetic profiles", TEAL),
     ]
@@ -257,14 +258,14 @@ def main():
 
     # 06-10 Experiments
     lr = standalone["Logistic Regression"]
-    model_slide(prs, 6, "Experiment 1 | Logistic Regression", "Interpretable probability baseline", ["Highest recall among the evaluated models", "Clear baseline for explaining direction of associations", "Strong standalone PR-AUC and ROC-AUC"], "It flags more possible attrition cases, so precision is lower at the 50% threshold.", {"accuracy": lr["test_accuracy"], "ap": lr["test_average_precision"], "roc": lr["test_roc_auc"], "recall": lr["test_recall"]}, TEAL)
+    model_slide(prs, 6, "Experiment 1 | Logistic Regression", "Interpretable probability baseline", ["High recall among the evaluated models", "Clear baseline for explaining direction of associations", "Strong standalone ROC-AUC"], "It flags more possible attrition cases, so precision can be lower at the 50% threshold.", {"accuracy": lr["test_accuracy"], "precision": lr["test_precision"], "roc": lr["test_roc_auc"], "recall": lr["test_recall"]}, TEAL)
     tree = standalone["Decision Tree"]
-    model_slide(prs, 7, "Experiment 2 | Decision Tree", "Simple if/then split logic", ["Easy to explain as a decision path", "Useful benchmark for non-linear thresholds", "Fastest model to inspect"], "Lowest probability-ranking performance; a single tree can be unstable and oversimplify interactions.", {"accuracy": tree["test_accuracy"], "ap": tree["test_average_precision"], "roc": tree["test_roc_auc"], "recall": tree["test_recall"]}, AMBER)
+    model_slide(prs, 7, "Experiment 2 | Decision Tree", "Simple if/then split logic", ["Easy to explain as a decision path", "Useful benchmark for non-linear thresholds", "Fastest model to inspect"], "Lower ranking performance; a single tree can be unstable and oversimplify interactions.", {"accuracy": tree["test_accuracy"], "precision": tree["test_precision"], "roc": tree["test_roc_auc"], "recall": tree["test_recall"]}, AMBER)
     forest = standalone["Random Forest"]
-    model_slide(prs, 8, "Experiment 3 | Random Forest", "Many decision trees vote together", ["Highest standalone raw accuracy", "Captures non-linear interactions", "Supports tree-based feature analysis"], "It misses many attrition cases: recall is only 23.9%, so accuracy alone would be misleading.", {"accuracy": forest["test_accuracy"], "ap": forest["test_average_precision"], "roc": forest["test_roc_auc"], "recall": forest["test_recall"]}, PURPLE)
+    model_slide(prs, 8, "Experiment 3 | Random Forest", "Many decision trees vote together", ["Strong standalone accuracy", "Captures non-linear interactions", "Supports tree-based feature analysis"], "Accuracy alone can be misleading when attrition is the minority outcome.", {"accuracy": forest["test_accuracy"], "precision": forest["test_precision"], "roc": forest["test_roc_auc"], "recall": forest["test_recall"]}, PURPLE)
     svm = standalone["SVM (RBF)"]
-    model_slide(prs, 9, "Experiment 4 | RBF Support Vector Machine", "Finds curved boundaries between risk patterns", ["Strong F1 score: balanced precision and recall", "Captures non-linear combinations", "Second-best standalone PR-AUC"], "Less transparent than Logistic Regression and needs calibration before probability-based blending.", {"accuracy": svm["test_accuracy"], "ap": svm["test_average_precision"], "roc": svm["test_roc_auc"], "recall": svm["test_recall"]}, CORAL)
-    model_slide(prs, 10, "Experiment 5 | Hybrid Model", "25% Logistic Regression + 75% calibrated RBF SVM", ["Best held-out PR-AUC and ROC-AUC", "High precision improves confidence in flagged cases", "Weights selected using training-only cross-validation"], "Recall falls to 39.4%; use Logistic Regression when catching more possible cases is the priority.", {"accuracy": hybrid_metrics["accuracy"], "ap": hybrid_metrics["average_precision"], "roc": hybrid_metrics["roc_auc"], "recall": hybrid_metrics["recall"]}, TEAL)
+    model_slide(prs, 9, "Experiment 4 | RBF Support Vector Machine", "Finds curved boundaries between risk patterns", ["Strong F1 score: balanced precision and recall", "Captures non-linear combinations", "Competitive standalone ROC-AUC"], "Less transparent than Logistic Regression and needs calibration before probability-based blending.", {"accuracy": svm["test_accuracy"], "precision": svm["test_precision"], "roc": svm["test_roc_auc"], "recall": svm["test_recall"]}, CORAL)
+    model_slide(prs, 10, "Experiment 5 | Hybrid Model", "Logistic Regression + calibrated RBF SVM", ["Training-only cross-validation selects the blend", "Combines linear and non-linear risk signals", "Evaluated once on the held-out test set"], "Use the selected model as an aggregate planning signal, not an automated decision.", {"accuracy": hybrid_metrics["accuracy"], "precision": hybrid_metrics["precision"], "roc": hybrid_metrics["roc_auc"], "recall": hybrid_metrics["recall"]}, TEAL)
 
     # 11 LLM cost
     slide = base_slide(prs, "LLM Cost Analysis", 11)
@@ -282,14 +283,14 @@ def main():
 
     # 12 Result
     slide = base_slide(prs, "Result", 12)
-    slide_title(slide, "Recommended operating model: Hybrid scoring + constrained LLM explanation")
+    slide_title(slide, "Recommended operating model: selected scoring + constrained LLM explanation")
     add_rect(slide, 0.75, 1.95, 6.0, 3.9, NAVY_2, True, LINE)
     add_text(slide, "1. Score with the Hybrid", 1.05, 2.27, 4.7, 0.3, 19, TEAL, True)
-    add_text(slide, "25% Logistic Regression + 75% calibrated RBF SVM", 1.05, 2.78, 4.9, 0.35, 15, WHITE, True)
-    bar(slide, "PR-AUC", hybrid_metrics["average_precision"], 0.7, 1.05, 3.55, 3.2, TEAL, f"{hybrid_metrics['average_precision']:.4f}")
+    add_text(slide, f"{hybrid_weights['logistic_regression']:.0%} Logistic Regression + {hybrid_weights['calibrated_svm']:.0%} calibrated RBF SVM", 1.05, 2.78, 4.9, 0.35, 15, WHITE, True)
+    bar(slide, "Precision", hybrid_metrics["precision"], 0.7, 1.05, 3.55, 3.2, TEAL, f"{hybrid_metrics['precision']:.1%}")
     bar(slide, "ROC-AUC", hybrid_metrics["roc_auc"], 0.9, 1.05, 4.1, 3.2, PURPLE, f"{hybrid_metrics['roc_auc']:.4f}")
     bar(slide, "Accuracy", hybrid_metrics["accuracy"], 1.0, 1.05, 4.65, 3.2, AMBER, f"{hybrid_metrics['accuracy']:.1%}")
-    add_text(slide, "Best probability ranking on the held-out test set.", 1.05, 5.15, 4.8, 0.24, 12, MUTED)
+    add_text(slide, "Evaluate model ranking with held-out ROC-AUC.", 1.05, 5.15, 4.8, 0.24, 12, MUTED)
     add_rect(slide, 7.05, 1.95, 4.95, 3.9, NAVY_2, True, LINE)
     add_text(slide, "2. Explain with GPT-5.6", 7.35, 2.27, 4.1, 0.3, 19, AMBER, True)
     add_bullets(slide, ["Lowest estimated LLM cost", "Use for human-readable, aggregate summaries", "Never replace model scoring or make employment decisions"], 7.35, 2.9, 3.95, 1.55, 14)
@@ -337,8 +338,8 @@ def main():
     slide = base_slide(prs, "Conclusion", 15)
     slide_title(slide, "Three takeaways")
     takeaways = [
-        ("1", "Measure beyond accuracy", "PR-AUC, ROC-AUC, recall and F1 reveal different trade-offs for an imbalanced attrition dataset.", TEAL),
-        ("2", "Use the hybrid for ranking", "It delivers the strongest held-out PR-AUC and ROC-AUC; Logistic Regression remains best when recall matters most.", PURPLE),
+        ("1", "Measure beyond accuracy", "ROC-AUC, precision, recall and F1 reveal different trade-offs for an imbalanced attrition dataset.", TEAL),
+        ("2", "Use ROC-AUC for ranking", "Compare classifiers by held-out ROC-AUC; use recall and precision to understand the threshold trade-off.", PURPLE),
         ("3", "Keep people in control", "Use results for aggregate planning and voluntary support, never for automated employment decisions.", CORAL),
     ]
     for index, (number, title, detail, accent) in enumerate(takeaways):

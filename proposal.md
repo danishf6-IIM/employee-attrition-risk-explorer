@@ -7,7 +7,7 @@ Employee turnover creates direct recruitment costs, lost institutional knowledge
 Build an explainable Random Forest classification model that estimates whether an employee is likely to leave, then expose the result in a simple decision-support application. The model is not an automated decision-maker and must never be used to deny opportunities, compensation, promotion, or employment.
 
 ## Proposed Solution
-The solution uses the IBM sample HR Attrition dataset (1,470 records) and predicts the binary target `Attrition` (`Yes` / `No`). It prepares numeric and categorical attributes, trains a class-balanced Random Forest classifier, and evaluates ROC-AUC and average precision on a held-out test set. The app displays an estimated risk probability and global feature importance.
+The solution uses the IBM sample HR Attrition dataset (1,470 records) and predicts the binary target `Attrition` (`Yes` / `No`). It prepares numeric and categorical attributes, trains a class-balanced Random Forest classifier, and evaluates ROC-AUC on a held-out test set. The app displays an estimated risk probability and global feature importance.
 
 ## Users And Decisions Supported
 - HR business partners: prioritize voluntary check-ins and retention-program outreach.
@@ -15,7 +15,7 @@ The solution uses the IBM sample HR Attrition dataset (1,470 records) and predic
 - HR analytics: monitor model quality, drift, fairness, and intervention outcomes.
 
 ## Success Measures
-- Technical: ROC-AUC and average precision on a held-out test set.
+- Technical: ROC-AUC on a held-out test set.
 - Operational: percentage of high-risk signals reviewed by an HR partner.
 - Business: voluntary attrition reduction in groups receiving appropriate retention support.
 

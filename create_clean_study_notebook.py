@@ -60,7 +60,7 @@ nb["cells"] = [
         from sklearn.compose import ColumnTransformer
         from sklearn.impute import SimpleImputer
         from sklearn.metrics import (
-            accuracy_score, average_precision_score, f1_score, precision_score,
+            accuracy_score, f1_score, precision_score,
             recall_score, roc_auc_score,
         )
         from sklearn.inspection import permutation_importance
@@ -223,24 +223,23 @@ nb["cells"] = [
                 "Recall": recall_score(y_test, predictions, zero_division=0),
                 "F1": f1_score(y_test, predictions, zero_division=0),
                 "ROC-AUC": roc_auc_score(y_test, probabilities),
-                "PR-AUC": average_precision_score(y_test, probabilities),
             }
             display(pd.DataFrame([metrics]).round(4))
             return metrics
 
         def report_attribute_impact(name, trained_model):
             impact = permutation_importance(
-                trained_model, X_test, y_test, scoring="average_precision", n_repeats=10,
+                trained_model, X_test, y_test, scoring="roc_auc", n_repeats=10,
                 random_state=SEED, n_jobs=1,
             )
             ranking = pd.DataFrame({
                 "Attribute": X_test.columns,
-                "Average Precision decrease": impact.importances_mean,
-            }).sort_values("Average Precision decrease", ascending=False)
+                "ROC-AUC decrease": impact.importances_mean,
+            }).sort_values("ROC-AUC decrease", ascending=False)
             print(f"{name}: top 5 most impactful attributes")
             display(ranking.head(5).round(4))
             print(f"{name}: top 5 least impactful attributes")
-            display(ranking.tail(5).sort_values("Average Precision decrease").round(4))
+            display(ranking.tail(5).sort_values("ROC-AUC decrease").round(4))
             return ranking
 
         logistic_metrics = report_model_metrics("Logistic Regression", logistic_probabilities)
@@ -272,17 +271,16 @@ nb["cells"] = [
         for name, model in models.items():
             scores = cross_validate(
                 model, X_train, y_train, cv=cv, n_jobs=-1,
-                scoring={"pr_auc": "average_precision", "roc_auc": "roc_auc", "f1": "f1", "recall": "recall"},
+                scoring={"roc_auc": "roc_auc", "f1": "f1", "recall": "recall"},
             )
             cv_rows.append({
                 "Model": name,
-                "CV PR-AUC": scores["test_pr_auc"].mean(),
                 "CV ROC-AUC": scores["test_roc_auc"].mean(),
                 "CV F1": scores["test_f1"].mean(),
                 "CV Recall": scores["test_recall"].mean(),
             })
         cv_results = pd.DataFrame(cv_rows).sort_values(
-            ["CV PR-AUC", "CV ROC-AUC"], ascending=False
+            ["CV ROC-AUC"], ascending=False
         ).reset_index(drop=True)
         display(cv_results.round(4))
 
@@ -321,7 +319,7 @@ nb["cells"] = [
 
         final_results = pd.DataFrame([
             logistic_metrics, decision_tree_metrics, random_forest_metrics, svm_metrics, hybrid_metrics
-        ]).sort_values(["PR-AUC", "ROC-AUC"], ascending=False).reset_index(drop=True)
+        ]).sort_values(["ROC-AUC"], ascending=False).reset_index(drop=True)
         display(final_results.round(4))
         print(f"Hybrid weights: {LOGISTIC_WEIGHT:.0%} Logistic Regression + {CALIBRATED_SVM_WEIGHT:.0%} calibrated SVM")
         print("Use this coursework model only for aggregate, human-led workforce planning analysis.")
@@ -474,7 +472,6 @@ nb["cells"] = [
                 "Recall": recall_score(actual, predictions, zero_division=0),
                 "F1": f1_score(actual, predictions, zero_division=0),
                 "ROC-AUC": roc_auc_score(actual, probabilities),
-                "PR-AUC": average_precision_score(actual, probabilities),
             })
         llm_metrics = pd.DataFrame(llm_metrics_rows)
 
@@ -491,7 +488,6 @@ nb["cells"] = [
                 "Recall": recall_score(matching_actual, predictions, zero_division=0),
                 "F1": f1_score(matching_actual, predictions, zero_division=0),
                 "ROC-AUC": roc_auc_score(matching_actual, probabilities),
-                "PR-AUC": average_precision_score(matching_actual, probabilities),
             })
         hybrid_sample_probabilities = hybrid_probability_by_index.loc[llm_test_frame.index].to_numpy()
         hybrid_sample_predictions = (hybrid_sample_probabilities >= 0.50).astype(int)
@@ -502,10 +498,9 @@ nb["cells"] = [
             "Recall": recall_score(matching_actual, hybrid_sample_predictions, zero_division=0),
             "F1": f1_score(matching_actual, hybrid_sample_predictions, zero_division=0),
             "ROC-AUC": roc_auc_score(matching_actual, hybrid_sample_probabilities),
-            "PR-AUC": average_precision_score(matching_actual, hybrid_sample_probabilities),
         })
         llm_comparison = pd.concat([pd.DataFrame(ml_rows), llm_metrics], ignore_index=True).sort_values(
-            ["PR-AUC", "ROC-AUC"], ascending=False
+            ["ROC-AUC"], ascending=False
         ).reset_index(drop=True)
         display(llm_comparison.round(4))
         print("This compares zero-shot LLM probabilities with trained ML models; it does not train either LLM on the dataset.")
@@ -554,7 +549,7 @@ nb["cells"] = [
                 "Model operating cost": model_cost,
                 "Total cost": total_cost,
                 "Expected net benefit": estimated_benefit - total_cost,
-                "PR-AUC": average_precision_score(actual, probabilities),
+                "ROC-AUC": roc_auc_score(actual, probabilities),
             }
 
         cohort_size = len(llm_test_frame)
@@ -586,7 +581,7 @@ nb["cells"] = [
 
         plt.figure(figsize=(10, 6))
         colors = cost_benefit["Family"].map({"Classifier": "#2563eb", "LLM": "#d97706"})
-        sizes = 300 + 1200 * cost_benefit["PR-AUC"].fillna(0)
+        sizes = 300 + 1200 * cost_benefit["ROC-AUC"].fillna(0)
         plt.scatter(cost_benefit["Model operating cost"], cost_benefit["Expected net benefit"],
                     s=sizes, c=colors, alpha=0.8)
         for _, row in cost_benefit.iterrows():
@@ -595,7 +590,7 @@ nb["cells"] = [
         plt.axhline(0, color="gray", linestyle="--", linewidth=1)
         plt.xlabel("Model operating cost for evaluated cohort (USD)")
         plt.ylabel("Expected net benefit for evaluated cohort (USD)")
-        plt.title("Cost-benefit: classifiers vs LLMs (bubble size = PR-AUC)")
+        plt.title("Cost-benefit: classifiers vs LLMs (bubble size = ROC-AUC)")
         plt.show()
 
         print("LLM costs use published standard API pricing; replace only if a contracted provider rate differs.")

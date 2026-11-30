@@ -133,9 +133,9 @@
     }
     function renderAttributes() {
       const selectedRanking = ranking();
-      const values = [...selectedRanking.highest, ...selectedRanking.lowest].map((item) => Math.abs(item.average_precision_decrease));
+       const values = [...selectedRanking.highest, ...selectedRanking.lowest].map((item) => Math.abs(item.roc_auc_decrease));
       const maximum = Math.max(...values);
-      const render = (item) => `<div class="attribute-row"><span>${labels[item.attribute] || item.attribute}<div class="attribute-bar"><span style="width:${Math.abs(item.average_precision_decrease) / maximum * 100}%"></span></div></span><strong>${item.average_precision_decrease.toFixed(3)}</strong></div>`;
+       const render = (item) => `<div class="attribute-row"><span>${labels[item.attribute] || item.attribute}<div class="attribute-bar"><span style="width:${Math.abs(item.roc_auc_decrease) / maximum * 100}%"></span></div></span><strong>${item.roc_auc_decrease.toFixed(3)}</strong></div>`;
       el('highest-attributes').innerHTML = selectedRanking.highest.map(render).join('');
       el('lowest-attributes').innerHTML = selectedRanking.lowest.map(render).join('');
     }
@@ -160,7 +160,7 @@
     function renderSelection() {
       const selected = selectedClassifier();
       const metric = model.metrics.find((item) => item.model === selected);
-      el('classifier-summary').innerHTML = `<strong>${selected === model.recommendedClassifier ? 'Recommended classifier' : 'Selected classifier'}</strong><br>Held-out accuracy ${(metric.test_accuracy * 100).toFixed(1)}% · PR-AUC ${metric.test_average_precision.toFixed(4)} · ROC-AUC ${metric.test_roc_auc.toFixed(4)} · F1 ${metric.test_f1.toFixed(4)}`;
+       el('classifier-summary').innerHTML = `<strong>${selected === model.recommendedClassifier ? 'Recommended classifier' : 'Selected classifier'}</strong><br>Held-out accuracy ${(metric.test_accuracy * 100).toFixed(1)}% · ROC-AUC ${metric.test_roc_auc.toFixed(4)} · F1 ${metric.test_f1.toFixed(4)}`;
       const gpt = el('llm-select').value === 'gpt';
       el('llm-summary').innerHTML = gpt ? '<strong>Recommended cost: GPT-5.6 Terra</strong><br>$0.031 for 30 rows · $0.449 for 441 rows' : '<strong>Claude Sonnet 4.6</strong><br>$0.041 for 30 rows · $0.597 for 441 rows';
       el('status').textContent = `${selected} loaded. Profile scoring happens in this browser; LLM selection changes the cost comparison only.`;

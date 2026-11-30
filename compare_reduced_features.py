@@ -50,15 +50,15 @@ def main():
         ranking_model,
         x_rank_validation,
         y_rank_validation,
-        scoring="average_precision",
+        scoring="roc_auc",
         n_repeats=20,
         random_state=42,
         n_jobs=1,
     )
     weak_attributes = pd.DataFrame({
         "attribute": x_rank_validation.columns,
-        "average_precision_decrease": ranking.importances_mean,
-    }).sort_values("average_precision_decrease")
+        "roc_auc_decrease": ranking.importances_mean,
+    }).sort_values("roc_auc_decrease")
     weakest_three = weak_attributes.head(3)["attribute"].tolist()
     weakest_six = weak_attributes.head(6)["attribute"].tolist()
 
@@ -84,7 +84,7 @@ def main():
         "design": {
             "selection": "Weak attributes identified by 20-repeat permutation importance on an internal validation split of the 70% training partition.",
             "evaluation": "All variants trained on the full 70% training partition and evaluated once on the untouched 30% test partition.",
-            "selection_metric": "Average Precision",
+            "selection_metric": "ROC-AUC",
         },
         "weakest_three": weakest_three,
         "weakest_six": weakest_six,

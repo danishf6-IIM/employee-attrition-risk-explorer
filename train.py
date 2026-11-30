@@ -8,7 +8,7 @@ import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
-from sklearn.metrics import average_precision_score, classification_report, roc_auc_score
+from sklearn.metrics import classification_report, roc_auc_score
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
@@ -75,7 +75,6 @@ def main():
         "test_rows": len(x_test),
         "train_test_split": "70/30 stratified",
         "roc_auc": round(float(roc_auc_score(y_test, probabilities)), 4),
-        "average_precision": round(float(average_precision_score(y_test, probabilities)), 4),
         "classification_report": classification_report(y_test, predictions, output_dict=True),
     }
     feature_names = model.named_steps["preprocessor"].get_feature_names_out()
@@ -87,7 +86,7 @@ def main():
     joblib.dump(model, MODEL_PATH)
     METRICS_PATH.write_text(json.dumps(metrics, indent=2) + "\n")
     feature_importance.to_csv(IMPORTANCE_PATH, index=False)
-    print(json.dumps({key: metrics[key] for key in ["dataset_rows", "attrition_rate", "roc_auc", "average_precision"]}))
+    print(json.dumps({key: metrics[key] for key in ["dataset_rows", "attrition_rate", "roc_auc"]}))
 
 
 if __name__ == "__main__":

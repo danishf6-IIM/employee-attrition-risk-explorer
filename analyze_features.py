@@ -12,8 +12,6 @@ from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
-    average_precision_score,
-    balanced_accuracy_score,
     f1_score,
     precision_score,
     recall_score,
@@ -66,11 +64,9 @@ def metric_summary(y_true, scores, predictions):
     return {
         "accuracy": round(float(accuracy_score(y_true, predictions)), 4),
         "roc_auc": round(float(roc_auc_score(y_true, scores)), 4),
-        "average_precision": round(float(average_precision_score(y_true, scores)), 4),
         "precision": round(float(precision_score(y_true, predictions, zero_division=0)), 4),
         "recall": round(float(recall_score(y_true, predictions, zero_division=0)), 4),
         "f1": round(float(f1_score(y_true, predictions, zero_division=0)), 4),
-        "balanced_accuracy": round(float(balanced_accuracy_score(y_true, predictions)), 4),
     }
 
 
@@ -108,17 +104,17 @@ def main():
         baseline,
         x_test,
         y_test,
-        scoring="average_precision",
+        scoring="roc_auc",
         n_repeats=20,
         random_state=42,
         n_jobs=1,
     )
     importance = pd.DataFrame({
         "attribute": x_test.columns,
-        "average_precision_decrease": permutation.importances_mean,
+        "roc_auc_decrease": permutation.importances_mean,
         "importance_std": permutation.importances_std,
-    }).sort_values("average_precision_decrease", ascending=False)
-    importance["average_precision_decrease"] = importance["average_precision_decrease"].round(4)
+    }).sort_values("roc_auc_decrease", ascending=False)
+    importance["roc_auc_decrease"] = importance["roc_auc_decrease"].round(4)
     importance["importance_std"] = importance["importance_std"].round(4)
 
     preprocessor = build_preprocessor(numeric_columns, categorical_columns)
@@ -131,7 +127,7 @@ def main():
         step=1,
         min_features_to_select=5,
         cv=cv,
-        scoring="average_precision",
+        scoring="roc_auc",
         n_jobs=1,
     )
     selector.fit(train_matrix, y_train)
@@ -153,8 +149,8 @@ def main():
     importance.to_csv(IMPORTANCE_PATH, index=False)
     payload = {
         "method": {
-            "importance": "20-repeat held-out permutation importance scored by Average Precision; reporting only, not used to choose features.",
-            "selection": "RFECV on the training partition only using five-fold stratified CV and Average Precision.",
+            "importance": "20-repeat held-out permutation importance scored by ROC-AUC; reporting only, not used to choose features.",
+            "selection": "RFECV on the training partition only using five-fold stratified CV and ROC-AUC.",
             "test_set": "Same untouched 30% stratified hold-out set used once for baseline and selected-feature evaluation.",
         },
         "baseline_all_attributes": baseline_metrics,
@@ -164,10 +160,10 @@ def main():
         "raw_attributes_retained_in_part_or_full": selected_attributes,
         "raw_attributes_fully_removed": dropped_attributes,
         "top_attributes": importance.head(10).to_dict(orient="records"),
-        "lowest_attributes": importance.tail(10).sort_values("average_precision_decrease").to_dict(orient="records"),
+        "lowest_attributes": importance.tail(10).sort_values("roc_auc_decrease").to_dict(orient="records"),
     }
     SELECTION_PATH.write_text(json.dumps(payload, indent=2) + "\n")
-    print("\nRaw attribute permutation importance (Average Precision decrease):")
+    print("\nRaw attribute permutation importance (ROC-AUC decrease):")
     print(importance.to_string(index=False))
     print("\nMetrics:")
     print(json.dumps({"all_attributes": baseline_metrics, "selected_features": reduced_metrics}, indent=2))

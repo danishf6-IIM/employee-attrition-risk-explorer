@@ -10,7 +10,7 @@ from urllib import error, request
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.metrics import accuracy_score, average_precision_score, f1_score, precision_score, recall_score, roc_auc_score
+from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score, roc_auc_score
 from sklearn.model_selection import train_test_split
 
 
@@ -47,7 +47,6 @@ def metric_summary(actual, probabilities):
         "recall": round(float(recall_score(actual, predicted, zero_division=0)), 4),
         "f1": round(float(f1_score(actual, predicted, zero_division=0)), 4),
         "roc_auc": round(float(roc_auc_score(actual, probabilities)), 4),
-        "average_precision": round(float(average_precision_score(actual, probabilities)), 4),
     }
 
 

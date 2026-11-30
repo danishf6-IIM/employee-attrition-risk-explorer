@@ -40,8 +40,8 @@ The study will evaluate:
 
 Because attrition is the minority class, overall accuracy is necessary but insufficient. The study will report:
 
-- Accuracy and balanced accuracy.
-- ROC-AUC and Average Precision for probability ranking.
+- Accuracy, precision, recall, and F1.
+- ROC-AUC for probability ranking.
 - Precision, recall, and F1-score for the attrition class.
 - Confusion matrices to show false-positive and false-negative trade-offs.
 - Training time, explainability, and attribute-minimization results.

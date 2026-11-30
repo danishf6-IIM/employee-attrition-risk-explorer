@@ -110,28 +110,27 @@ with metrics_column:
     metrics = study["held_out_test_results"]["hybrid"]
     st.metric("Accuracy", f"{metrics['accuracy']:.1%}")
     st.metric("ROC-AUC", f"{metrics['roc_auc']:.4f}")
-    st.metric("Average precision", f"{metrics['average_precision']:.4f}")
     st.metric("Attrition recall", f"{metrics['recall']:.1%}")
     weights = study["selected_weights"]
     st.caption(f"Hybrid weights: {weights['logistic_regression']:.0%} Logistic Regression / {weights['calibrated_svm']:.0%} calibrated SVM")
 with importance_column:
     st.subheader("Attribute impact on prediction quality")
-    st.caption("Permutation importance: Average Precision decreases when an important attribute is shuffled.")
-    st.bar_chart(importance.head(10).set_index("attribute")["average_precision_decrease"])
+    st.caption("Permutation importance: ROC-AUC decreases when an important attribute is shuffled.")
+    st.bar_chart(importance.head(10).set_index("attribute")["roc_auc_decrease"])
 
 st.divider()
 high_attributes, low_attributes = st.columns(2)
 with high_attributes:
     st.subheader("Higher-impact attributes")
     st.dataframe(
-        importance.head(8).rename(columns={"attribute": "Attribute", "average_precision_decrease": "AP decrease", "importance_std": "Variation"}),
+        importance.head(8).rename(columns={"attribute": "Attribute", "roc_auc_decrease": "ROC-AUC decrease", "importance_std": "Variation"}),
         hide_index=True,
         use_container_width=True,
     )
 with low_attributes:
     st.subheader("Lower-impact attributes")
     st.dataframe(
-        importance.tail(8).sort_values("average_precision_decrease").rename(columns={"attribute": "Attribute", "average_precision_decrease": "AP decrease", "importance_std": "Variation"}),
+        importance.tail(8).sort_values("roc_auc_decrease").rename(columns={"attribute": "Attribute", "roc_auc_decrease": "ROC-AUC decrease", "importance_std": "Variation"}),
         hide_index=True,
         use_container_width=True,
     )

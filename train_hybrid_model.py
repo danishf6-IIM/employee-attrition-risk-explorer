@@ -9,8 +9,6 @@ import pandas as pd
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.metrics import (
     accuracy_score,
-    average_precision_score,
-    balanced_accuracy_score,
     f1_score,
     precision_score,
     recall_score,
@@ -50,11 +48,9 @@ def metric_summary(y_true, probabilities):
     return {
         "accuracy": round(float(accuracy_score(y_true, predictions)), 4),
         "roc_auc": round(float(roc_auc_score(y_true, probabilities)), 4),
-        "average_precision": round(float(average_precision_score(y_true, probabilities)), 4),
         "precision": round(float(precision_score(y_true, predictions, zero_division=0)), 4),
         "recall": round(float(recall_score(y_true, predictions, zero_division=0)), 4),
         "f1": round(float(f1_score(y_true, predictions, zero_division=0)), 4),
-        "balanced_accuracy": round(float(balanced_accuracy_score(y_true, predictions)), 4),
     }
 
 
@@ -84,7 +80,7 @@ def main():
             **metric_summary(y_train, probabilities),
         })
     weight_search = pd.DataFrame(weight_rows).sort_values(
-        ["accuracy", "f1", "average_precision", "roc_auc"], ascending=False
+        ["roc_auc", "f1", "accuracy"], ascending=False
     )
     selected = weight_search.iloc[0]
     logistic_weight = float(selected["logistic_weight"])
@@ -113,7 +109,7 @@ def main():
         "design": {
             "base_models": ["Logistic Regression", "RBF SVM calibrated with sigmoid calibration"],
             "split": "70/30 stratified hold-out split, random_state=42",
-            "weight_selection": "5-fold out-of-fold training probabilities only; selected by accuracy, then F1, Average Precision, and ROC-AUC.",
+            "weight_selection": "5-fold out-of-fold training probabilities only; selected by ROC-AUC, then F1 and accuracy.",
             "threshold": 0.5,
         },
         "selected_weights": {"logistic_regression": logistic_weight, "calibrated_svm": svm_weight},

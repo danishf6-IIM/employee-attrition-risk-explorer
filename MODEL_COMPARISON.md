@@ -2,7 +2,7 @@
 
 ## Study Design
 
-The four classical machine-learning models use the same 70/30 stratified hold-out split, preprocessing, excluded fields, and five-fold stratified validation on the training partition. Models are ranked by Average Precision, then ROC-AUC, then F1 because attrition is the minority class. Accuracy alone is not a selection metric.
+The four classical machine-learning models use the same 70/30 stratified hold-out split, preprocessing, excluded fields, and five-fold stratified validation on the training partition. Models are ranked by ROC-AUC, then F1 and accuracy. Accuracy alone is not a selection metric.
 
 Run the study with:
 
@@ -16,14 +16,14 @@ The reproducible output is `artifacts/classifier_comparison.csv` and `artifacts/
 
 The current run supports the classical-ML recommendation:
 
-| Model | Average Precision | ROC-AUC | F1 | Fit time (seconds) |
-|---|---:|---:|---:|---:|
-| Logistic Regression | 0.5859 | 0.8118 | 0.4752 | 0.006 |
-| RBF SVM | 0.5756 | 0.8024 | 0.5409 | 0.015 |
-| Random Forest | 0.4318 | 0.7812 | 0.3077 | 0.260 |
-| Decision Tree | 0.2912 | 0.6611 | 0.3600 | 0.008 |
+| Model | ROC-AUC | F1 | Fit time (seconds) |
+|---|---:|---:|---:|
+| Logistic Regression | 0.8136 | 0.4975 | 0.006 |
+| RBF SVM | 0.7996 | 0.5150 | 0.014 |
+| Random Forest | 0.7723 | 0.3148 | 0.261 |
+| Decision Tree | 0.6271 | 0.3246 | 0.008 |
 
-Logistic Regression is the recommended single model because it has the best held-out Average Precision and ROC-AUC, while the RBF SVM remains the strongest F1 alternative.
+Logistic Regression is the recommended single model because it has the best held-out ROC-AUC, while the RBF SVM remains the strongest F1 alternative.
 
 ## Model Roles
 
