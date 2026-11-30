@@ -365,6 +365,18 @@ def main():
     add_text(slide, "Thank you", 1.05, 5.63, 2.0, 0.25, 20, TEAL, True)
     add_text(slide, "Open the repository for reproducible code and the notebook for the full study workflow.", 3.1, 5.7, 7.8, 0.18, 11, MUTED)
 
+    # 17 Five-model metric summary
+    slide = base_slide(prs, "Model Comparison", 17)
+    slide_title(slide, "Five-model evaluation summary", "Held-out test set: Accuracy, Precision, Recall, and F1 use a 0.50 probability threshold.")
+    table(slide, ["Model", "Accuracy", "Precision", "Recall", "F1", "ROC-AUC", "Commentary"], [
+        ["Logistic Regression", f"{lr['test_accuracy']:.1%}", f"{lr['test_precision']:.1%}", f"{lr['test_recall']:.1%}", f"{lr['test_f1']:.4f}", f"{lr['test_roc_auc']:.4f}", "High recall; lower precision."],
+        ["Decision Tree", f"{tree['test_accuracy']:.1%}", f"{tree['test_precision']:.1%}", f"{tree['test_recall']:.1%}", f"{tree['test_f1']:.4f}", f"{tree['test_roc_auc']:.4f}", "Simple baseline; weakest ROC-AUC."],
+        ["Random Forest", f"{forest['test_accuracy']:.1%}", f"{forest['test_precision']:.1%}", f"{forest['test_recall']:.1%}", f"{forest['test_f1']:.4f}", f"{forest['test_roc_auc']:.4f}", "Strong accuracy; lowest recall."],
+        ["RBF SVM", f"{svm['test_accuracy']:.1%}", f"{svm['test_precision']:.1%}", f"{svm['test_recall']:.1%}", f"{svm['test_f1']:.4f}", f"{svm['test_roc_auc']:.4f}", "Balanced standalone alternative."],
+        ["Hybrid", f"{hybrid_metrics['accuracy']:.1%}", f"{hybrid_metrics['precision']:.1%}", f"{hybrid_metrics['recall']:.1%}", f"{hybrid_metrics['f1']:.4f}", f"{hybrid_metrics['roc_auc']:.4f}", "Best ROC-AUC and F1; selected blend."],
+    ], 0.75, 1.95, [1.55, 1.05, 1.05, 1.05, 0.9, 1.05, 4.0], 0.62)
+    add_text(slide, "ROC-AUC compares risk ranking across thresholds. The other four metrics describe the 0.50 decision threshold.", 0.78, 6.15, 11.4, 0.25, 12, MUTED, False, PP_ALIGN.CENTER)
+
     prs.save(OUTPUT)
     print(f"Created {OUTPUT}")
 
