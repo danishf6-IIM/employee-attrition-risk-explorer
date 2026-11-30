@@ -68,14 +68,21 @@
     };
     const el = (id) => document.getElementById(id);
     const labels = {
-      Age:'Age', BusinessTravel:'Business travel', DailyRate:'Daily rate', Department:'Department', DistanceFromHome:'Distance from home',
-      Education:'Education level', EducationField:'Education field', EnvironmentSatisfaction:'Environment satisfaction', HourlyRate:'Hourly rate',
+      Age:'Age', BusinessTravel:'Business travel', DailyRate:'Daily rate (USD)', Department:'Department', DistanceFromHome:'Distance from home',
+      Education:'Education level', EducationField:'Education field', EnvironmentSatisfaction:'Environment satisfaction', HourlyRate:'Hourly rate (USD)',
       JobInvolvement:'Job involvement', JobLevel:'Job level', JobRole:'Job role', JobSatisfaction:'Job satisfaction', MaritalStatus:'Marital status',
-      MonthlyIncome:'Monthly income', MonthlyRate:'Monthly rate', NumCompaniesWorked:'Companies worked', OverTime:'Works overtime', PercentSalaryHike:'Salary hike %',
+      MonthlyIncome:'Monthly income (USD)', MonthlyRate:'Monthly rate (USD)', NumCompaniesWorked:'Companies worked', OverTime:'Works overtime', PercentSalaryHike:'Salary hike %',
       PerformanceRating:'Performance rating', RelationshipSatisfaction:'Relationship satisfaction', StockOptionLevel:'Stock option level',
       TotalWorkingYears:'Total working years', TrainingTimesLastYear:'Training times last year', WorkLifeBalance:'Work-life balance',
       YearsAtCompany:'Years at company', YearsInCurrentRole:'Years in current role', YearsSinceLastPromotion:'Years since last promotion', YearsWithCurrManager:'Years with current manager'
     };
+    const educationLevels = [
+      [1, '1 - Below College'],
+      [2, '2 - College'],
+      [3, '3 - Bachelor'],
+      [4, '4 - Master'],
+      [5, '5 - Doctor'],
+    ];
     function getProfile() {
       const profile = { ...defaults };
       [...ranking().highest, ...ranking().lowest].forEach((item) => {
@@ -148,7 +155,10 @@
         used.add(item.attribute);
         const attribute = item.attribute;
         const value = defaults[attribute];
-        if (schema.categorical_columns.includes(attribute)) {
+        if (attribute === 'Education') {
+          const options = educationLevels.map(([code, label]) => `<option value="${code}" ${code === value ? 'selected' : ''}>${label}</option>`).join('');
+          fields.push(`<label>${impact} · Education level<select id="profile-Education">${options}</select><small>IBM education coding: 1 Below College, 2 College, 3 Bachelor, 4 Master, 5 Doctor.</small></label>`);
+        } else if (schema.categorical_columns.includes(attribute)) {
           const options = schema.categories[attribute].map((option) => `<option value="${option}" ${option === value ? 'selected' : ''}>${option}</option>`).join('');
           fields.push(`<label>${impact} · ${labels[attribute] || attribute}<select id="profile-${attribute}">${options}</select></label>`);
         } else {

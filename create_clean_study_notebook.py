@@ -45,6 +45,9 @@ nb["cells"] = [
         then tests the validated Logistic Regression + calibrated SVM hybrid. It uses the IBM HR sample
         data for coursework only. Model outputs are associations, not explanations or automated
         employment decisions.
+
+        The companion browser application presents IBM Education codes as five labeled choices
+        (Below College, College, Bachelor, Master, Doctor) and labels monetary inputs in USD.
         """
     ),
     markdown("""## 1. Data Cleaning and Preparation"""),
