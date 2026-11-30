@@ -52,6 +52,16 @@ def add_rect(slide, x, y, w, h, fill, radius=False, line=None):
     return shape
 
 
+def add_ellipse(slide, x, y, w, h, fill):
+    shape = slide.shapes.add_shape(
+        MSO_SHAPE.OVAL, Inches(x), Inches(y), Inches(w), Inches(h)
+    )
+    shape.fill.solid()
+    shape.fill.fore_color.rgb = fill
+    shape.line.fill.background()
+    return shape
+
+
 def add_text(slide, text, x, y, w, h, size=18, color_value=WHITE, bold=False,
              align=PP_ALIGN.LEFT, font="Aptos", valign=MSO_ANCHOR.TOP, link=None):
     box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
@@ -99,6 +109,10 @@ def base_slide(prs, section, number):
     background = slide.background.fill
     background.solid()
     background.fore_color.rgb = NAVY
+    # These restrained arcs carry the visual system used by the approved slides.
+    add_ellipse(slide, 9.55, -2.35, 5.25, 5.25, color("0E1D31"))
+    add_ellipse(slide, 10.45, -1.65, 4.45, 4.45, color("10243A"))
+    add_ellipse(slide, -2.45, 5.25, 6.35, 4.15, color("10243A"))
     add_rect(slide, 0, 0, 0.18, SLIDE_H, PURPLE)
     add_text(slide, section.upper(), 0.62, 0.35, 4.5, 0.25, 9, TEAL, True)
     add_text(slide, f"{number:02d}", 12.25, 0.32, 0.45, 0.24, 9, MUTED, True, PP_ALIGN.RIGHT)
