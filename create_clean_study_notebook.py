@@ -293,14 +293,15 @@ nb["cells"] = [
     markdown(
         """## 10. Final Hybrid Model
 
-        The hybrid uses the previously selected, training-only weights: 25% Logistic Regression
-        and 75% calibrated RBF SVM. The held-out test set is used only once, below, for final evaluation.
+        The hybrid uses the selected training-only weights: 55% Logistic Regression and 45%
+        calibrated RBF SVM. The blend was selected from out-of-fold training probabilities by
+        ROC-AUC, then F1 and accuracy. The held-out test set is used only once, below, for final evaluation.
         """
     ),
     code(
         """
-        LOGISTIC_WEIGHT = 0.25
-        CALIBRATED_SVM_WEIGHT = 0.75
+        LOGISTIC_WEIGHT = 0.55
+        CALIBRATED_SVM_WEIGHT = 0.45
 
         calibrated_svm_model = Pipeline([
             ("preprocessor", preprocessor),
