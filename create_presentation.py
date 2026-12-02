@@ -164,7 +164,7 @@ def bar(slide, label, value, maximum, x, y, width, accent, note):
     add_text(slide, note, x + 1.85 + width + 0.15, y - 0.02, 1.25, 0.24, 10, WHITE, True)
 
 
-def model_slide(prs, number, name, idea, strengths, watch_out, metrics, accent):
+def model_slide(prs, number, name, idea, strengths, tradeoffs, metrics, accent):
     slide = base_slide(prs, "Experiments", number)
     slide_title(slide, name, idea)
     model_metrics = [
@@ -180,11 +180,11 @@ def model_slide(prs, number, name, idea, strengths, watch_out, metrics, accent):
             height=1.45, value_size=20, note_size=7, note_height=0.34,
         )
     add_rect(slide, 0.75, 3.65, 5.55, 2.45, NAVY_2, True, LINE)
-    add_text(slide, "Where it helps", 1.02, 3.92, 4.7, 0.3, 16, accent, True)
-    add_bullets(slide, strengths, 1.02, 4.42, 4.75, 1.3, 14, accent)
+    add_text(slide, "Where the metrics help", 1.02, 3.92, 4.7, 0.3, 16, accent, True)
+    add_bullets(slide, strengths, 1.02, 4.35, 4.75, 1.55, 11, accent)
     add_rect(slide, 6.62, 3.65, 5.35, 2.45, NAVY_2, True, LINE)
-    add_text(slide, "Key trade-off", 6.9, 3.92, 4.5, 0.3, 16, AMBER, True)
-    add_text(slide, watch_out, 6.9, 4.47, 4.35, 1.15, 15, WHITE)
+    add_text(slide, "Metric trade-offs", 6.9, 3.92, 4.5, 0.3, 16, AMBER, True)
+    add_bullets(slide, tradeoffs, 6.9, 4.35, 4.35, 1.55, 11, AMBER)
     return slide
 
 
@@ -281,14 +281,14 @@ def main():
 
     # 06-10 Experiments
     lr = standalone["Logistic Regression"]
-    model_slide(prs, 6, "Experiment 1 | Logistic Regression", "Interpretable probability baseline", ["High recall among the evaluated models", "Clear baseline for explaining direction of associations", "Strong standalone ROC-AUC"], "It flags more possible attrition cases, so precision can be lower at the 50% threshold.", {"accuracy": lr["test_accuracy"], "precision": lr["test_precision"], "roc": lr["test_roc_auc"], "recall": lr["test_recall"], "f1": lr["test_f1"]}, TEAL)
+    model_slide(prs, 6, "Experiment 1 | Logistic Regression", "Interpretable probability baseline", ["Accuracy 77.5%: correct labels at the selected 50% cutoff", "Recall 69.0%: highest coverage, finding about 7 in 10 attrition cases", "ROC-AUC 0.8136: strong risk ranking across thresholds"], ["Precision 38.9%: many risk flags are false positives", "F1 0.4975: only a moderate precision-recall balance"], {"accuracy": lr["test_accuracy"], "precision": lr["test_precision"], "roc": lr["test_roc_auc"], "recall": lr["test_recall"], "f1": lr["test_f1"]}, TEAL)
     tree = standalone["Decision Tree"]
-    model_slide(prs, 7, "Experiment 2 | Decision Tree", "Simple if/then split logic", ["Easy to explain as a decision path", "Useful benchmark for non-linear thresholds", "Fastest model to inspect"], "Lower ranking performance; a single tree can be unstable and oversimplify interactions.", {"accuracy": tree["test_accuracy"], "precision": tree["test_precision"], "roc": tree["test_roc_auc"], "recall": tree["test_recall"], "f1": tree["test_f1"]}, AMBER)
+    model_slide(prs, 7, "Experiment 2 | Decision Tree", "Simple if/then split logic", ["Accuracy 70.8%: correct labels at the selected 50% cutoff", "Recall 43.7%: detects some attrition cases for review", "Simple if/then logic: easy to inspect alongside the metrics"], ["Precision 25.8%: only about 1 in 4 risk flags is correct", "F1 0.3246 and ROC-AUC 0.6271: weak balance and ranking"], {"accuracy": tree["test_accuracy"], "precision": tree["test_precision"], "roc": tree["test_roc_auc"], "recall": tree["test_recall"], "f1": tree["test_f1"]}, AMBER)
     forest = standalone["Random Forest"]
-    model_slide(prs, 8, "Experiment 3 | Random Forest", "Many decision trees vote together", ["Strong standalone accuracy", "Captures non-linear interactions", "Supports tree-based feature analysis"], "Accuracy alone can be misleading when attrition is the minority outcome.", {"accuracy": forest["test_accuracy"], "precision": forest["test_precision"], "roc": forest["test_roc_auc"], "recall": forest["test_recall"], "f1": forest["test_f1"]}, PURPLE)
+    model_slide(prs, 8, "Experiment 3 | Random Forest", "Many decision trees vote together", ["Accuracy 83.2%: strong correct-label rate at the 50% cutoff", "Precision 46.0%: flags are more reliable than the simpler baselines", "ROC-AUC 0.7723: useful risk ranking beyond one cutoff"], ["Recall 23.9%: misses about 3 in 4 attrition cases", "F1 0.3148: weak precision-recall balance despite high accuracy"], {"accuracy": forest["test_accuracy"], "precision": forest["test_precision"], "roc": forest["test_roc_auc"], "recall": forest["test_recall"], "f1": forest["test_f1"]}, PURPLE)
     svm = standalone["SVM (RBF)"]
-    model_slide(prs, 9, "Experiment 4 | RBF Support Vector Machine", "Finds curved boundaries between risk patterns", ["Strong F1 score: balanced precision and recall", "Captures non-linear combinations", "Competitive standalone ROC-AUC"], "Less transparent than Logistic Regression and needs calibration before probability-based blending.", {"accuracy": svm["test_accuracy"], "precision": svm["test_precision"], "roc": svm["test_roc_auc"], "recall": svm["test_recall"], "f1": svm["test_f1"]}, CORAL)
-    model_slide(prs, 10, "Experiment 5 | Hybrid Model", "Logistic Regression + calibrated RBF SVM", ["Training-only cross-validation selects the blend", "Combines linear and non-linear risk signals", "Evaluated once on the held-out test set"], "Use the selected model as an aggregate planning signal, not an automated decision.", {"accuracy": hybrid_metrics["accuracy"], "precision": hybrid_metrics["precision"], "roc": hybrid_metrics["roc_auc"], "recall": hybrid_metrics["recall"], "f1": hybrid_metrics["f1"]}, TEAL)
+    model_slide(prs, 9, "Experiment 4 | RBF Support Vector Machine", "Finds curved boundaries between risk patterns", ["Accuracy 81.6%: strong correct-label rate at the 50% cutoff", "Recall 60.6%: finds about 6 in 10 attrition cases", "F1 0.5150: best standalone precision-recall balance"], ["Precision 44.8%: more than half of risk flags are still false positives", "ROC-AUC 0.7996: ranks risk slightly below Logistic Regression"], {"accuracy": svm["test_accuracy"], "precision": svm["test_precision"], "roc": svm["test_roc_auc"], "recall": svm["test_recall"], "f1": svm["test_f1"]}, CORAL)
+    model_slide(prs, 10, "Experiment 5 | Hybrid Model", "Logistic Regression + calibrated RBF SVM", ["Accuracy 85.5%: best correct-label rate at the 50% cutoff", "F1 0.5556: best balance of precision and recall", "ROC-AUC 0.8194: strongest overall risk ranking"], ["Recall 56.3%: still misses about 4 in 10 attrition cases", "Precision 54.8%: nearly half of risk flags need human validation"], {"accuracy": hybrid_metrics["accuracy"], "precision": hybrid_metrics["precision"], "roc": hybrid_metrics["roc_auc"], "recall": hybrid_metrics["recall"], "f1": hybrid_metrics["f1"]}, TEAL)
 
     # 11 LLM cost
     slide = base_slide(prs, "LLM Cost Analysis", 11)
