@@ -127,13 +127,14 @@ def slide_title(slide, title, subtitle=None):
         add_text(slide, subtitle, 0.64, 1.34, 11.4, 0.42, 12, MUTED)
 
 
-def metric_card(slide, x, y, w, label, value, note="", accent=TEAL):
-    add_rect(slide, x, y, w, 1.35, NAVY_2, True, LINE)
-    add_rect(slide, x, y, 0.06, 1.35, accent, True)
+def metric_card(slide, x, y, w, label, value, note="", accent=TEAL,
+                height=1.35, value_size=23, note_size=8, note_height=0.18):
+    add_rect(slide, x, y, w, height, NAVY_2, True, LINE)
+    add_rect(slide, x, y, 0.06, height, accent, True)
     add_text(slide, label.upper(), x + 0.23, y + 0.18, w - 0.36, 0.2, 9, MUTED, True)
-    add_text(slide, value, x + 0.23, y + 0.42, w - 0.3, 0.4, 23, WHITE, True)
+    add_text(slide, value, x + 0.23, y + 0.42, w - 0.3, 0.4, value_size, WHITE, True)
     if note:
-        add_text(slide, note, x + 0.23, y + 0.98, w - 0.32, 0.18, 8, MUTED)
+        add_text(slide, note, x + 0.23, y + 0.96, w - 0.32, note_height, note_size, MUTED)
 
 
 def table(slide, columns, rows, x, y, widths, row_height=0.45, highlight_row=None):
@@ -166,11 +167,18 @@ def bar(slide, label, value, maximum, x, y, width, accent, note):
 def model_slide(prs, number, name, idea, strengths, watch_out, metrics, accent):
     slide = base_slide(prs, "Experiments", number)
     slide_title(slide, name, idea)
-    metric_card(slide, 0.75, 1.95, 2.6, "Accuracy", f"{metrics['accuracy']:.1%}", accent=accent)
-    metric_card(slide, 3.62, 1.95, 2.6, "Precision", f"{metrics['precision']:.1%}", "Reliability of attrition alerts", accent=accent)
-    metric_card(slide, 6.49, 1.95, 2.6, "ROC-AUC", f"{metrics['roc']:.4f}", "Overall ranking", accent=accent)
-    metric_card(slide, 9.36, 1.95, 2.6, "Recall", f"{metrics['recall']:.1%}", "Attrition cases found", accent=accent)
-    add_text(slide, f"F1 {metrics['f1']:.4f}", 5.85, 3.37, 1.65, 0.2, 12, accent, True, PP_ALIGN.CENTER)
+    model_metrics = [
+        ("Accuracy", f"{metrics['accuracy']:.1%}", "Correct labels at the 50% cutoff"),
+        ("Precision", f"{metrics['precision']:.1%}", "How reliable a risk flag is"),
+        ("Recall", f"{metrics['recall']:.1%}", "Actual attrition cases found"),
+        ("F1", f"{metrics['f1']:.4f}", "Balance of precision and recall"),
+        ("ROC-AUC", f"{metrics['roc']:.4f}", "Risk-ranking quality across thresholds"),
+    ]
+    for index, (label, value, note) in enumerate(model_metrics):
+        metric_card(
+            slide, 0.75 + index * 2.32, 1.95, 2.18, label, value, note, accent,
+            height=1.45, value_size=20, note_size=7, note_height=0.34,
+        )
     add_rect(slide, 0.75, 3.65, 5.55, 2.45, NAVY_2, True, LINE)
     add_text(slide, "Where it helps", 1.02, 3.92, 4.7, 0.3, 16, accent, True)
     add_bullets(slide, strengths, 1.02, 4.42, 4.75, 1.3, 14, accent)
